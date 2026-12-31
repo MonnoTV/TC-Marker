@@ -1,0 +1,17 @@
+{
+  "type": "connection",
+  "id": "monnotv-tcmarker",
+  "name": "tcmarker",
+  "shortname": "tcmarker",
+  "description": "Remote control for TC Marker (timecode, transport, markers, cues, LTC, MTC)",
+  "version": "1.1.0",
+  "license": "GPL-3.0-only",
+  "repository": "git+https://github.com/MonnoTV/TC-Marker.git",
+  "bugs": "https://github.com/MonnoTV/TC-Marker/issues",
+  "maintainers": [{ "name": "MonnoTV", "github": "MonnoTV" }],
+  "legacyIds": [],
+  "runtime": { "type": "node22", "api": "nodejs-ipc", "apiVersion": "0.0.0", "entrypoint": "../main.js" },
+  "manufacturer": "MonnoTV",
+  "products": ["TC Marker"],
+  "keywords": ["timecode", "ltc", "mtc", "osc", "cue"]
+}

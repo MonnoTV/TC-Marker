@@ -5,6 +5,8 @@ App für Mac und Windows: Song laden, Cues per Taste setzen und mit Timecode ins
 - Multitracks, Tempo und Beatgrid
 - Automatische Cues auf Kick, Snare, Hi-Hat, Toms und Becken
 - LTC und MTC rein und raus, LTC rein direkt auf LTC raus durchreichen
+- Live: dem Timecode am Eingang folgen, mit Countdown zu Cues und Markern
+- Fernsteuerung vom Stream Deck über Bitfocus Companion
 - Video ausrichten und per NDI ausgeben
 - Deutsch und Englisch
 - Updates direkt in der App
@@ -18,7 +20,7 @@ App für Mac und Windows: Song laden, Cues per Taste setzen und mit Timecode ins
 | **Mac** | [**TC-Marker-Mac.zip**](https://github.com/MonnoTV/TC-Marker/releases/latest/download/TC-Marker-Mac.zip) | Apple Silicon (M1 oder neuer), macOS 14 oder neuer |
 | **Windows** | [**TC-Marker-Windows.zip**](https://github.com/MonnoTV/TC-Marker/releases/latest/download/TC-Marker-Windows.zip) | 64-Bit-Windows 10 oder 11 |
 
-Stand: Version 2.1, in Entwicklung. Was noch nicht getestet ist, steht unter [Stand und Grenzen](#stand-und-grenzen).
+Stand: Version 2.2, in Entwicklung. Was noch nicht getestet ist, steht unter [Stand und Grenzen](#stand-und-grenzen).
 
 **Inhalt:** [Installieren](#installieren) · [Updates](#updates) · [Schnellstart](#schnellstart) · [Handbuch](#handbuch) · [Tasten](#tasten) · [Wenn etwas nicht geht](#wenn-etwas-nicht-geht) · [Selbst bauen](#selbst-bauen) · [Lizenz](#lizenz)
 
@@ -224,9 +226,29 @@ Cmd+I (Strg+I): eine aus grandMA3 oder grandMA2 exportierte Timecode-Show (XML) 
 - **Vorschau:** Trennlinie zwischen Liste und Video ziehen, Doppelklick macht groß und wieder klein. Volle Auflösung im eigenen Fenster: Cmd+Option+V (Strg+Alt+V).
 - **NDI:** Knopf oben, die Quelle heißt «TC Marker». Bildgröße, Bildrate und «Bild früher (ms)» unter Einstellungen → Ein- und Ausgänge. Richtwert: 4K mit 30 fps rund 200 Mbit/s, 1080p mit 30 fps rund 100.
 
+### Live
+
+«Live» oben einschalten: TC Marker folgt dem LTC oder MTC am Eingang, öffnet den passenden Song und zeigt unten eine große Uhr und die nächsten Cues und Marker mit Countdown, z. B. zum Einzählen über Intercom.
+
+- Welche Spuren zählen, wählst du über der Liste. «− 7 Zeilen +» stellt die Größe ein.
+- Der Ton ist ab Werk stumm. Eigenes LTC und MTC sendet die App in Live nicht.
+- Das Projekt reicht, die Audiodateien müssen nicht auf dem Rechner liegen.
+
+### Companion und Fernsteuerung
+
+TC Marker lässt sich mit [Bitfocus Companion](https://bitfocus.io/companion) vom Stream Deck bedienen: Timecode auf den Tasten, Play und Pause, Loop, Marker setzen und anspringen, Cues, Songs, Stems, LTC, MTC und Live.
+
+1. Einstellungen → Netzwerk → Fernsteuerung einschalten (ab Werk aus).
+2. «Companion-Modul speichern …» und in Companion unter «Modules» mit «Import module package» laden.
+3. Verbindung «TC Marker» anlegen, IP und Port aus TC Marker eintragen.
+
+OSC hat kein Passwort. Im Show-Netz das passende Netzwerk wählen und nur die IP vom Companion-Rechner zulassen.
+
+Im selben Reiter: Netzwerk, Quellenname und Gruppen für NDI.
+
 ### Einstellungen und Sprache
 
-Cmd+Komma (Strg+Komma) oder der Knopf oben. Seiten: Standardspuren, Marker Mode, Ein- und Ausgänge, Info. Die Sprache wechselst du oben rechts mit **Deutsch | English**. Beim ersten Start gilt die Sprache vom System. Deine eigenen Namen für Spuren, Cues, Marker und Tags werden nicht übersetzt.
+Cmd+Komma (Strg+Komma) oder der Knopf oben. Seiten: Standardspuren, Marker Mode, Ein- und Ausgänge, Netzwerk, Info. Die Sprache wechselst du oben rechts mit **Deutsch | English**. Beim ersten Start gilt die Sprache vom System. Deine eigenen Namen für Spuren, Cues, Marker und Tags werden nicht übersetzt.
 
 Passt oben nicht alles ins Fenster, liegt der Rest im Menü ⋯. Unten zeigt eine Leiste CPU, GPU und RAM vom ganzen Rechner.
 
@@ -281,6 +303,8 @@ Beim Melden von Fehlern hilft **Einstellungen → Info → «Infos kopieren»**.
 
 - Die **Windows-Version wurde noch nicht unter Windows gestartet**, auch das Update dort nicht.
 - **LTC** (rein, raus, Link) ist noch an keinem Interface getestet.
+- **Live** ist mit simuliertem MTC geprüft, noch nicht mit LTC und an keinem Pult.
+- Das **Companion-Modul** ist noch an keinem Stream Deck getestet, die Live-Tasten noch nicht in Companion selbst.
 - Der **MA2-Export** ist noch an keinem Pult getestet.
 - Der MA3-Export wurde mit grandMA3 onPC 2.5.1 geprüft. Seit der letzten Umbenennung und mit englischer Sprache wurde das Plugin noch nicht in der onPC ausgeführt.
 
@@ -307,5 +331,7 @@ zsh windows/bauen.sh ~/Desktop win-arm64 # anderer Zielordner (absolut) und Arch
 TC Marker ist Open Source unter der [GNU General Public License 3.0](LICENSE). Benutzen, ändern, weitergeben und verkaufen ist erlaubt. Wer eine geänderte Version weitergibt, muss den Quellcode unter derselben Lizenz offenlegen. Ohne Gewährleistung.
 
 Copyright © 2026 MonnoTV
+
+Fremde Teile unter MIT-Lizenz: NAudio (Windows-App) und `@companion-module/base` von Bitfocus (Companion-Modul).
 
 grandMA2 und grandMA3 sind Marken der MA Lighting Technology GmbH, TC Marker gehört nicht dazu. NDI® ist eine eingetragene Marke der Vizrt NDI AB.

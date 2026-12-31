@@ -50,6 +50,7 @@ public static class Selbsttest {
             le.Viertel(0x00, Zeit.Jetzt); { dynamic s = le.Stand()!; P("Einzelnes Viertel startet nichts", !(bool)s.da && !(bool)s.rollt && Math.Abs(S((string)s.tc) - 36001.6) < .1, (string)s.tc); }
             su.Neu(1, 48000); { dynamic s = su.Stand(); P("Gerät wieder da, Uhr bleibt", (bool)s.gesehen); } su.Vergiss(); { dynamic s = su.Stand(); P("Anderer Eingang, Uhr leer", !(bool)s.gesehen); }
             Nachlauf.Sek = 0; }
+        P("Sekunden für Live", Math.Abs(new TC(1, 0, 59, 20, 25, false).Sekunden(7.5) - 3660.1) < 1e-9 && Math.Abs(new TC(1, 1, 0, 2, 30, true).Sekunden(0) - new TC(1, 0, 59, 29, 30, true).Sekunden(0) - 1001 / 30000.0) < 1e-9 && Math.Abs(new TC(1, 1, 0, 2, 30, true).Sekunden(0) - 3660) < .1);
         var tcs = new[] { new TC(1, 0, 59, 29, 30, true), new TC(1, 9, 59, 29, 30, true), new TC(23, 59, 59, 29, 30, true) }.Select(t => t.Plus(1).Text).ToArray(); P("Drop Frame", tcs is ["01:01:00;02", "01:10:00;00", "00:00:00;00"]);
         // Ratenwandlung: Sinus bleibt Sinus, Zeitlage stimmt
         { var r = new Gleichlauf.Raten(48000, 11025); var x = new float[48000 * 4]; for (int i = 0; i < x.Length; i++) x[i] = (float)(.5 * Math.Sin(2 * Math.PI * 440 * i / 48000)); for (int i = 0; i < x.Length; i += 1000) r.Gib(x.AsSpan(i, 1000)); var y = r.Fertig(); double f = 0; for (int i = 200; i < y.Length - 200; i++) f = Math.Max(f, Math.Abs(y[i] / 32768.0 - .5 * Math.Sin(2 * Math.PI * 440 * i / 11025))); P("Ratenwandlung", f < .005 && Math.Abs(y.Length - 44100) < 2, $"Fehler {f:F5}, {y.Length}"); }

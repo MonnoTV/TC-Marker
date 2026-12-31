@@ -14,6 +14,9 @@ struct TC { var h = 0, m = 0, s = 0, f = 0, fps = 30, df = false
         return TC(h: x / fps / 3600, m: x / fps / 60 % 60, s: x / fps % 60, f: x % fps, fps: fps, df: df) }
     /// Fortlaufende Nummer im Tag, `plus` auf 00:00:00:00 ist die Umkehrung
     var nummer: Int { let min = h * 60 + m; return (min * 60 + s) * fps + f - (df ? 2 * (min - min / 10) : 0) }
+    /// Sekunden seit Mitternacht, `x` Frames weiter, mit Bruchteil. Für Live, wo ganze Frames zu grob sind
+    /// Drop Frame läuft mit der echten Zeit, die ausgelassenen Nummern dürfen darum keinen Sprung machen
+    func sekunden(_ x: Double) -> Double { if df { return (Double(nummer) + x) * 1001 / 30000 }; let g = x.rounded(.down), t = plus(Int(g)); return Double(t.h * 3600 + t.m * 60 + t.s) + (Double(t.f) + x - g) / Double(fps) }
     func gleich(_ t: TC) -> Bool { h == t.h && m == t.m && s == t.s && f == t.f }
     var text: String { String(format: "%02d:%02d:%02d%@%02d", h, m, s, df ? ";" : ":", f) }
 }
@@ -120,7 +123,8 @@ final class LTCEin {
         os_unfair_lock_lock(sperre); let (g, w, t, r, p, b, na) = (gefunden, wann, tc, fps, pegel, puffer, nach); os_unfair_lock_unlock(sperre)
         // Das Synchronwort steht am Ende des Frames: beim Lesen beginnt schon das nächste
         let alter = jetzt - MTC.sek(w), da = g >= 0 && alter < 0.25, ro = Nachlauf.lage(alter, g >= 0 ? na : 0, da: da)
-        return ["uid": uid, "fehler": fehler, "kanaele": kanaele, "kanal": g + 1, "da": da, "gesehen": g >= 0, "rollt": ro.rollt, "rest": ro.rest, "tc": g < 0 ? "" : t.plus(1 + Int(max(0, da || ro.rollt ? min(alter, max(na, 0.1)) : na) * r)).text, "fps": g < 0 ? "" : rateName(r, df: t.df), "pegel": b > 0 && p > 0.004 ? 20 * log10(Double(p)) : -120] }
+        let x = 1 + max(0, da || ro.rollt ? min(alter, max(na, 0.1)) : na) * r
+        return ["uid": uid, "fehler": fehler, "sek": g < 0 ? 0 : t.sekunden(x), "kanaele": kanaele, "kanal": g + 1, "da": da, "gesehen": g >= 0, "rollt": ro.rollt, "rest": ro.rest, "tc": g < 0 ? "" : t.plus(Int(x)).text, "fps": g < 0 ? "" : rateName(r, df: t.df), "pegel": b > 0 && p > 0.004 ? 20 * log10(Double(p)) : -120] }
 }
 
 // MARK: - MTC lesen
@@ -158,5 +162,5 @@ final class MTCEin {
             // Die acht Teile dauern zwei Frames. Beim letzten sind 1,75 Frames vergangen.
             q.tc = x.plus(1); q.wann = t - 0.75 / Double(f); q.gut = t; q.nach = Nachlauf.sek; q.gesehen = true; q.steht = false; if q.abstand > 0 { q.fps = 0.25 / q.abstand } } }
     func stand() -> [String: Any] { let jetzt = MTC.sek(mach_absolute_time()); sperre.lock(); defer { sperre.unlock() }; let alle = [eigen] + (quellen.values + weg).sorted { $0.name < $1.name }, da = [eigen] + quellen.values.sorted { $0.name < $1.name }
-        return ["quellen": alle.filter { $0.gesehen }.map { q -> [String: Any] in let da = !q.steht && jetzt - q.gut < 0.25, r = q.fps > 0 ? q.fps : Double(q.tc.fps), ro = Nachlauf.lage(jetzt - q.gut, q.steht ? 0 : q.nach, da: da), z = da || ro.rollt ? min(jetzt, q.gut + max(q.nach, 0.05)) - q.wann : !q.steht && q.nach > 0 ? q.gut + q.nach - q.wann : 0; return ["name": q.name, "da": da, "rollt": ro.rollt, "rest": ro.rest, "tc": q.tc.plus(max(0, Int(z * r))).text, "fps": rateName(q.tc.df ? 29.97 : q.anz > 100 ? r : Double(q.tc.fps), df: q.tc.df)] }, "ports": da.map { $0.name }] }
+        return ["quellen": alle.filter { $0.gesehen }.map { q -> [String: Any] in let da = !q.steht && jetzt - q.gut < 0.25, r = q.fps > 0 ? q.fps : Double(q.tc.fps), ro = Nachlauf.lage(jetzt - q.gut, q.steht ? 0 : q.nach, da: da), z = da || ro.rollt ? min(jetzt, q.gut + max(q.nach, 0.05)) - q.wann : !q.steht && q.nach > 0 ? q.gut + q.nach - q.wann : 0; return ["name": q.name, "da": da, "rollt": ro.rollt, "rest": ro.rest, "tc": q.tc.plus(max(0, Int(z * r))).text, "sek": q.tc.sekunden(max(0, z * r)), "fps": rateName(q.tc.df ? 29.97 : q.anz > 100 ? r : Double(q.tc.fps), df: q.tc.df)] }, "ports": da.map { $0.name }] }
 }

@@ -2,6 +2,7 @@ import Cocoa
 import WebKit
 import UniformTypeIdentifiers
 import CoreAudio
+import AVFoundation
 
 let tonEndungen: Set<String> = ["wav", "aif", "aiff", "aifc", "mp3", "m4a", "aac", "flac", "caf", "ogg"], videoEndungen: Set<String> = ["mp4", "mov", "m4v"]
 
@@ -19,6 +20,7 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMess
     var fenster: NSWindow!, web: Ansicht!, videoFenster: NSWindow?, videoStand: [String: Any] = [:]
     let ausgabe = Ausgabe(), mtc = MTC(), arbeit = DispatchQueue(label: "arbeit", qos: .userInitiated), langsam = DispatchQueue(label: "video", qos: .userInitiated)
     let updater = Updater()
+    let fern = Fern(); var fernLaeuft = false, fernWach: NSObjectProtocol?, liveWach: NSObjectProtocol?
     let last = Auslastung(), ltcEin = LTCEin(); lazy var mtcEin = MTCEin { [unowned self] in [self.mtc.quelle] }
     var ladung = 0, offeneDatei: String?, wach: NSObjectProtocol?
     var seiten = 0, bildDa = false, bereit = false
@@ -56,9 +58,18 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMess
             DispatchQueue.main.asyncAfter(deadline: .now() + 40) { if !self.bereit { Task { @MainActor in await self.rette() } } }
         } else { oberflaecheLaden() }
         let t = Timer(timeInterval: 0.05, repeats: true) { [weak self] _ in self?.videoTakt() }; RunLoop.main.add(t, forMode: .common)
+        // Fernsteuerung: Befehle gehen an die Oberfläche, ihr Stand zurück ans Netz. Der Takt kommt von hier, damit er auch hinter anderen Fenstern läuft
+        fern.befehl = { [weak self] a, v in DispatchQueue.main.async { guard let self, self.bereit else { return }; self.ereignis("fern", ["a": a, "v": v]) } }
+        let f = Timer(timeInterval: 0.05, repeats: true) { [weak self] _ in self?.fernTakt() }; RunLoop.main.add(f, forMode: .common)
         // Geräte im Blick behalten, auch wenn der Reiter Timecode zu ist
-        let g = Timer(timeInterval: 2, repeats: true) { [weak self] _ in guard let self else { return }; self.ausgabe.pruefe(); if self.ausgabe.ltcLink { _ = self.ltcEin.stand() } }; RunLoop.main.add(g, forMode: .common)
+        let g = Timer(timeInterval: 2, repeats: true) { [weak self] _ in guard let self else { return }; self.ausgabe.pruefe(); self.fern.pruefe(); self.ndi.pruefe(); if self.ausgabe.ltcLink { _ = self.ltcEin.stand() } }; RunLoop.main.add(g, forMode: .common)
         if testlauf { fenster.orderBack(nil) } else { fenster.makeKeyAndOrderFront(nil); NSApp.activate(ignoringOtherApps: true) }
+    }
+    func fernTakt() {
+        guard fern.an, bereit, !fernLaeuft else { return }; fernLaeuft = true
+        web.evaluateJavaScript("window.fernStand?fernStand():null") { [weak self] r, _ in
+            guard let self else { return }; self.fernLaeuft = false
+            if let t = r as? String, let o = (try? JSONSerialization.jsonObject(with: Data(t.utf8))) as? [String: Any] { self.fern.sende(o) } }
     }
     /// Rettungsweg am Fenster vorbei: Ist die Oberfläche kaputt, lässt sich trotzdem eine neue Version einspielen
     @MainActor func rette() async {
@@ -89,7 +100,7 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMess
     }
     func konfig() -> WKWebViewConfiguration {
         let k = WKWebViewConfiguration(); k.userContentController.addScriptMessageHandler(self, contentWorld: .page, name: "app"); k.userContentController.addUserScript(spracheSkript())
-        k.preferences.setValue(true, forKey: "allowFileAccessFromFileURLs"); k.mediaTypesRequiringUserActionForPlayback = []; return k }
+        k.preferences.setValue(true, forKey: "allowFileAccessFromFileURLs"); k.preferences.inactiveSchedulingPolicy = .none; k.mediaTypesRequiringUserActionForPlayback = []; return k }
     func applicationShouldTerminateAfterLastWindowClosed(_ s: NSApplication) -> Bool { false }
     func windowWillClose(_ n: Notification) { if n.object as? NSWindow == fenster { NSApp.terminate(nil) } else { videoFenster = nil; bildSpieler.lade(""); ereignis("videofenster", ["offen": false]) } }
     func applicationShouldTerminate(_ s: NSApplication) -> NSApplication.TerminateReply {
@@ -160,12 +171,16 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMess
         case "stop": ausgabe.stop(); if let w = wach { ProcessInfo.processInfo.endActivity(w); wach = nil }; antwort(nil, nil)
         case "gains": ausgabe.gains((a["g"] as? [NSNumber] ?? []).map { $0.floatValue }); antwort(nil, nil)
         case "timecode": // Framerate und Versatz des Songs, Schalter und Routing
+            // In Live bleibt der Bildschirm an, auch in Pausen
+            if a["live"] as? Bool ?? false { liveWach = liveWach ?? ProcessInfo.processInfo.beginActivity(options: [.userInitiated, .idleDisplaySleepDisabled], reason: "Live") } else if let w = liveWach { ProcessInfo.processInfo.endActivity(w); liveWach = nil }
             ausgabe.fps = Int(z("fps", 30)); ausgabe.versatz = z("versatz"); ausgabe.ltcAn = a["ltc"] as? Bool ?? false; ausgabe.ltcLink = a["ltcLink"] as? Bool ?? false; ausgabe.ltcKanal = Int(z("ltcKanal", 1)); ausgabe.musikKanal = Int(z("musikKanal")); ausgabe.ltcPegel = Float(pow(10, z("ltcPegel", -9) / 20)); ausgabe.lautstaerke = Float(z("lautstaerke", 1))
             mtc.fps = ausgabe.fps; mtc.versatz = ausgabe.versatz + z("mtcVersatz"); mtc.ziele = Set(a["mtcZiele"] as? [String] ?? []); mtc.an = a["mtc"] as? Bool ?? false; Nachlauf.sek = max(0, z("nachlauf"))
             if let g = a["geraet"] as? String, g != ausgabe.geraet || ausgabe.ltcLink && !ausgabe.offen { ausgabe.oeffne(g) }; antwort(["kanaele": ausgabe.kanaele], nil)
         case "geraete": let std = Ausgabe.standard(); antwort(["audio": Ausgabe.geraete().map { ["uid": $0.uid, "name": $0.name, "kanaele": $0.kanaele, "standard": $0.id == std] as [String: Any] }, "midi": MTC.liste(), "eingaenge": Ausgabe.geraete(kAudioDevicePropertyScopeInput).map { ["uid": $0.uid, "name": $0.name, "kanaele": $0.kanaele] as [String: Any] }], nil)
         case "ltcEin": ltcEin.waehle(a["uid"] as? String ?? ""); antwort(nil, nil)
-        case "uhren": antwort(["mtc": mtcEin.stand(), "ltc": ltcEin.stand(), "mtcAus": mtc.an && mtc.laeuft, "kanaele": ausgabe.kanaele], nil)
+        case "uhren": antwort(["mtc": mtcEin.stand(), "ltc": ltcEin.stand(), "mtcAus": mtc.an && mtc.laeuft, "kanaele": ausgabe.kanaele, "ms": Date().timeIntervalSince1970 * 1000], nil)
+        case "dauern": // Länge der Dateien aus dem Dateikopf, ohne sie zu laden. 0, wenn eine fehlt
+            let l = a["pfade"] as? [String] ?? []; DispatchQueue.global(qos: .userInitiated).async { let d = l.map { p -> Double in guard let f = try? AVAudioFile(forReading: URL(fileURLWithPath: p)) else { return 0 }; return Double(f.length) / f.fileFormat.sampleRate }; DispatchQueue.main.async { antwort(d, nil) } }
         case "gleichlauf": // Wo liegt der Song im Video?
             let st = aktiv, q = a["quellen"] as? [Int] ?? [], p = a["pfad"] as? String ?? "", dauer = z("dauer")
             langsam.async { do { let r = try App.gleichlauf(st, q, p, dauer); DispatchQueue.main.async { antwort(r, nil) } } catch { DispatchQueue.main.async { antwort(nil, error.localizedDescription) } } }
@@ -234,7 +249,19 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMess
             let v = VideoAnsicht(bildSpieler.player), f = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 1280, height: 720), styleMask: [.titled, .closable, .resizable, .miniaturizable], backing: .buffered, defer: false)
             f.title = "Video"; f.appearance = NSAppearance(named: .darkAqua); f.backgroundColor = .black; f.contentView = v; f.isReleasedWhenClosed = false; f.delegate = self; f.collectionBehavior = [.fullScreenPrimary]; f.minSize = NSSize(width: 320, height: 120)
             videoFenster = f; videoTakt(); passeFensterAn(); f.center(); if testlauf { f.orderBack(nil) } else { f.makeKeyAndOrderFront(nil) }; antwort(true, nil)
-        case "ndi": ndi.schalte(a["an"] as? Bool ?? false, anteil: z("anteil", 1), breite: z("breite"), jedes: Int(z("jedes", 1)), versatz: z("versatz")); antwort(ndi.stand(), nil)
+        case "ndi": ndi.stelleNetz(name: a["name"] as? String ?? "", gruppen: a["gruppen"] as? String ?? "", netz: a["netz"] as? String ?? ""); ndi.schalte(a["an"] as? Bool ?? false, anteil: z("anteil", 1), breite: z("breite"), jedes: Int(z("jedes", 1)), versatz: z("versatz")); antwort(ndi.stand(), nil)
+        case "fern":
+            fern.stelle(art: a["an"] as? String ?? "aus", netz: a["netz"] as? String ?? "", port: Int(z("port", 9010)), nur: a["nur"] as? String ?? "")
+            // Solange ferngesteuert wird, soll macOS die App nicht schlafen legen
+            if (a["an"] as? String ?? "aus") != "aus" { fernWach = fernWach ?? ProcessInfo.processInfo.beginActivity(options: .userInitiatedAllowingIdleSystemSleep, reason: _t("Fernsteuerung", "Remote control")) } else if let w = fernWach { ProcessInfo.processInfo.endActivity(w); fernWach = nil }
+            antwort(fern.status(), nil)
+        case "fernInfo": antwort(fern.status(), nil)
+        case "modulSpeichern":
+            do { let von = ui.appendingPathComponent("companion-tcmarker.tgz"), fm = FileManager.default
+                let nach = fm.urls(for: .downloadsDirectory, in: .userDomainMask)[0].appendingPathComponent("TC Marker Companion-Modul.tgz")
+                if testlauf { antwort(fm.fileExists(atPath: von.path), nil); return }
+                try? fm.removeItem(at: nach); try fm.copyItem(at: von, to: nach); NSWorkspace.shared.activateFileViewerSelecting([nach]); antwort(true, nil) }
+            catch { antwort(nil, _t("Das Modul ließ sich nicht speichern: ", "Could not save the module: ") + error.localizedDescription) }
         case "last": antwort(last.stand(), nil)
         case "info": let v = ProcessInfo.processInfo.operatingSystemVersion, i = Bundle.main.infoDictionary ?? [:]; var g = utsname(); uname(&g); let art = withUnsafeBytes(of: &g.machine) { String(decoding: $0.prefix { $0 != 0 }, as: UTF8.self) }
             antwort(["version": i["CFBundleShortVersionString"] as? String ?? "?", "build": i["CFBundleVersion"] as? String ?? "?", "system": "macOS \(v.majorVersion).\(v.minorVersion)" + (v.patchVersion > 0 ? ".\(v.patchVersion)" : ""), "rechner": art, "ndi": ndi.version], nil)

@@ -10,7 +10,7 @@ async function updatePruefen(vonHand){
   else if(UPD.stand==='anmelden'&&GH.moeglich&&!vonHand&&!E.updGefragt&&!updStoert())updAnmeldeFrage();
   return UPD}
 /* Während einer Show oder mitten in einem Dialog platzt nichts auf */
-const updStoert=()=>uhr.spielt||E.ltc||E.ltcLink||!!$('.schleier');
+const updStoert=()=>uhr.spielt||E.live||E.ltc||E.ltcLink||!!$('.schleier');
 function updKnopf(){const b=$('#upd'),neu=UPD.stand==='neu';b.hidden=!neu;if(neu){b.textContent=`Update ${UPD.version}`;b.title=_t('Neue Version laden und installieren','Download and install the new version')}passeKopf()}
 
 function updDialog(){
@@ -23,7 +23,7 @@ async function updInstallieren(){
   try{
     await app('updateLade');
     /* Wer den Dialog zugemacht hat oder inzwischen spielt, wird nicht vom Neustart überrascht */
-    if(!d.isConnected||uhr.spielt||E.ltc||E.ltcLink){updProzent=null;return sag(uhr.spielt||E.ltc||E.ltcLink?_t('Das Update ist geladen. Zum Neustarten erst Wiedergabe und LTC aus, dann oben auf «Update».','The update is downloaded. To restart, turn off playback and LTC first, then click «Update» at the top.'):_t('Das Update ist geladen. Oben auf «Update», um neu zu starten.','The update is downloaded. Click «Update» at the top to restart.'))}
+    if(!d.isConnected||uhr.spielt||E.live||E.ltc||E.ltcLink){updProzent=null;return sag(uhr.spielt||E.live||E.ltc||E.ltcLink?_t('Das Update ist geladen. Zum Neustarten erst Wiedergabe, Live und LTC aus, dann oben auf «Update».','The update is downloaded. To restart, turn off playback, Live and LTC first, then click «Update» at the top.'):_t('Das Update ist geladen. Oben auf «Update», um neu zu starten.','The update is downloaded. Click «Update» at the top to restart.'))}
     $('#updtext',d).textContent=_t('Wird installiert, die App startet gleich neu …','Installing, the app will restart in a moment …');$('#updbalken',d).value=100;$('[data-ab]',d).remove();
     clearTimeout(sT);await app('autosave',{text:stand()});await app('updateEinspielen')
   }catch(e){updProzent=null;dialog(`<h1>${_t('Update hat nicht geklappt','Update failed')}</h1><p>${esc(e.message)}</p><div class="fuss"><button class="knopf" data-zu>${_t('Schließen','Close')}</button><button class="knopf stark" data-nochmal>${_t('Nochmal','Try again')}</button></div>`,d=>{$('[data-zu]',d).onclick=schliesse;$('[data-nochmal]',d).onclick=()=>updatePruefen(true)})}}

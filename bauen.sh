@@ -16,6 +16,8 @@ cat > "$tmp/Contents/Info.plist" <<P
 <key>CFBundleShortVersionString</key><string>$version</string><key>CFBundleVersion</key><string>$(date +%Y%m%d%H%M)</string>
 <key>NSMicrophoneUsageDescription</key><string>Damit TC Marker eingehenden LTC an einem Audio-Eingang lesen und anzeigen kann. Es wird nichts aufgenommen.</string>
 <key>LSMinimumSystemVersion</key><string>14.0</string><key>NSHighResolutionCapable</key><true/>
+<key>NSLocalNetworkUsageDescription</key><string>Damit Companion TC Marker fernsteuern kann und NDI-Empfänger das Video finden.</string>
+<key>NSBonjourServices</key><array><string>_ndi._tcp</string></array>
 <key>CFBundleDevelopmentRegion</key><string>en</string><key>LSApplicationCategoryType</key><string>public.app-category.music</string>
 <key>CFBundleDocumentTypes</key><array><dict><key>CFBundleTypeName</key><string>TC-Marker-Projekt</string><key>CFBundleTypeRole</key><string>Editor</string><key>LSHandlerRank</key><string>Owner</string><key>LSItemContentTypes</key><array><string>io.github.monnotv.tcmarker.projekt</string></array></dict></array>
 <key>UTExportedTypeDeclarations</key><array><dict><key>UTTypeIdentifier</key><string>io.github.monnotv.tcmarker.projekt</string><key>UTTypeDescription</key><string>TC-Marker-Projekt</string><key>UTTypeConformsTo</key><array><string>public.json</string></array><key>UTTypeTagSpecification</key><dict><key>public.filename-extension</key><array><string>tcmarker</string><string>cuemarker</string></array></dict></dict></array>
@@ -25,10 +27,12 @@ P
 for s in de en; do mkdir -p "$tmp/Contents/Resources/$s.lproj"; done
 cat > "$tmp/Contents/Resources/de.lproj/InfoPlist.strings" <<P
 "NSMicrophoneUsageDescription" = "Damit TC Marker eingehenden LTC an einem Audio-Eingang lesen und anzeigen kann. Es wird nichts aufgenommen.";
+"NSLocalNetworkUsageDescription" = "Damit Companion TC Marker fernsteuern kann und NDI-Empfänger das Video finden.";
 "TC-Marker-Projekt" = "TC-Marker-Projekt";
 P
 cat > "$tmp/Contents/Resources/en.lproj/InfoPlist.strings" <<P
 "NSMicrophoneUsageDescription" = "So that TC Marker can read and show incoming LTC on an audio input. Nothing is recorded.";
+"NSLocalNetworkUsageDescription" = "So that Companion can remote control TC Marker and NDI receivers can find the video.";
 "TC-Marker-Projekt" = "TC Marker Project";
 P
 codesign --force --sign - "$tmp" 2>/dev/null

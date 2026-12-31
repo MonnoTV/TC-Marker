@@ -10,6 +10,7 @@
   <button class="schalt" id="loop" title="Auswahl wiederholen (R)"><i></i>Loop</button>
   <button class="knopf" id="mark" title="Marker an dieser Stelle setzen (M)">+ Marker</button>
   <span class="luecke"></span>
+  <button class="schalt" id="live" title="Dem Timecode am Eingang folgen"><i></i>Live</button>
   <button class="schalt" id="ltc" title="LTC über Audio ausgeben"><i></i>LTC</button>
   <button class="schalt" id="mtc" title="MTC über MIDI ausgeben"><i></i>MTC</button>
   <button class="schalt" id="ndi" title="Video als NDI-Quelle ausgeben, z. B. für Capture"><i></i>NDI</button>
@@ -33,10 +34,11 @@
     <div id="uhren" hidden><div id="tcuhren"></div><div id="tcsongs"></div></div>
   </div>
   <div id="griff2" title="Breite ziehen, Doppelklick für groß"></div><aside id="rechts"></aside>
+  <div id="livef" hidden></div>
 </section>
 <footer id="last" title="Auslastung vom ganzen Rechner"><span data-l="cpu">CPU <b class="num">–</b><i></i></span><span data-l="gpu">GPU <b class="num">–</b><i></i></span><span data-l="ram">RAM <b class="num">–</b><i></i></span></footer>
 <div id="leer" hidden></div>
 <div id="hinweis" role="status"></div>
 <div id="ueber"></div>
-<script src="sprache.js"></script><script src="pult.js"></script><script src="videolauf.js"></script><script src="tracks.js"></script><script src="update.js"></script><script src="app.js"></script>
+<script src="sprache.js"></script><script src="pult.js"></script><script src="videolauf.js"></script><script src="tracks.js"></script><script src="update.js"></script><script src="fern.js"></script><script src="live.js"></script><script src="app.js"></script>
 </body></html>
