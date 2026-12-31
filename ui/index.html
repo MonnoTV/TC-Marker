@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><title>TC Marker</title><link rel="stylesheet" href="stil.css"></head>
+<body>
+<header id="kopf">
+  <button class="play" id="play" title="Play/Pause (Leertaste)"></button>
+  <button id="tc" class="num" title="Timecode dieses Songs einstellen">00:00:00:00</button>
+  <button class="knopf num" id="bpm" title="Tempo und Beatgrid"></button>
+  <button class="knopf" id="modus"><span>Marker Mode</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1 3.500h9.500M8 1l2.500 2.500L8 6M11 8.500H1.500M4 6 1.500 8.500 4 11"/></svg></button>
+  <button class="schalt" id="snap" title="Cues rasten auf Achtel ein (N)"><i></i>Beat-Snap</button>
+  <button class="schalt" id="loop" title="Auswahl wiederholen (R)"><i></i>Loop</button>
+  <button class="knopf" id="mark" title="Marker an dieser Stelle setzen (M)">+ Marker</button>
+  <span class="luecke"></span>
+  <button class="schalt" id="ltc" title="LTC über Audio ausgeben"><i></i>LTC</button>
+  <button class="schalt" id="mtc" title="MTC über MIDI ausgeben"><i></i>MTC</button>
+  <button class="schalt" id="ndi" title="Video als NDI-Quelle ausgeben, z. B. für Capture"><i></i>NDI</button>
+  <button class="knopf stark" id="upd" hidden></button>
+  <button class="knopf" id="einst">Einstellungen</button>
+  <button class="knopf" id="mehr" title="Weitere Knöpfe" aria-haspopup="menu" hidden>⋯</button>
+  <button class="knopf" id="imp">Import</button>
+  <button class="knopf stark" id="exp">Export</button>
+</header>
+<div id="songzeile"><nav id="songs"></nav><button class="knopf" id="autob" title="Cues im markierten Bereich automatisch setzen" aria-controls="rechts" hidden>Automatische Cues</button></div>
+<section id="zeit"><div id="koepfe"></div><div id="bahn"><canvas id="cv"></canvas></div></section>
+<div id="griff" title="Höhe ziehen"></div>
+<section id="unten">
+  <div id="links">
+    <div class="reiter"><button data-reiter="liste">Cueliste</button><button data-reiter="marker">Marker</button><button data-reiter="tracks">Tracks</button><button data-reiter="stems">Stems</button><button data-reiter="pult">Pult</button><button data-reiter="tc">Timecode</button><button id="videor" title="Video und automatische Cues">Video</button><span id="anzahl" class="leise num"></span><div class="wahl2" id="sortw" role="group" aria-label="Cueliste sortieren"><button data-sort="zeit">Nach Zeit</button><button data-sort="tags">Nach Tags</button></div></div>
+    <div id="liste"><div class="thead"><span></span><span>Cue</span><span>Zeit</span><span>Typ</span><span>Name</span><span>Fade</span></div><div id="roll"><div id="zeilen"></div></div></div>
+    <div id="marker" hidden></div>
+    <div id="tracks" hidden><div id="tleiste"></div><div id="tbahn"><div id="tkoepfe"></div><div id="tflaeche"><canvas id="tv"></canvas></div></div></div>
+    <div id="stems" hidden></div>
+    <div id="pult" hidden></div>
+    <div id="uhren" hidden><div id="tcuhren"></div><div id="tcsongs"></div></div>
+  </div>
+  <div id="griff2" title="Breite ziehen, Doppelklick für groß"></div><aside id="rechts"></aside>
+</section>
+<footer id="last" title="Auslastung vom ganzen Rechner"><span data-l="cpu">CPU <b class="num">–</b><i></i></span><span data-l="gpu">GPU <b class="num">–</b><i></i></span><span data-l="ram">RAM <b class="num">–</b><i></i></span></footer>
+<div id="leer" hidden></div>
+<div id="hinweis" role="status"></div>
+<div id="ueber"></div>
+<script src="sprache.js"></script><script src="pult.js"></script><script src="videolauf.js"></script><script src="tracks.js"></script><script src="update.js"></script><script src="app.js"></script>
+</body></html>

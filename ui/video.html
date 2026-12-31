@@ -1,0 +1,10 @@
+<!doctype html><html lang="de"><meta charset="utf-8"><style>html,body{margin:0;height:100%;background:#000;overflow:hidden}video{width:100%;height:100%;object-fit:contain;display:block}</style>
+<video id="v" muted></video><script src="videolauf.js"></script><script>
+const app=(b,a={})=>webkit.messageHandlers.app.postMessage({b,a}),v=document.getElementById('v');let pfad='';
+const WIN=!!window.WINDOWS,adr=p=>(WIN?/^[a-z]:/i.test(p)?'file:///':'file:':'file://')+p.split('/').map((x,i)=>WIN&&!i?x:encodeURIComponent(x)).join('/');
+async function takt(){try{const s=await app('videoHol'),u=await app('uhr');if(s.pfad!==pfad){pfad=s.pfad||'';pfad?v.src=adr(pfad):v.removeAttribute('src')}
+ if(pfad){const z=(u.spielt?u.pos+(Date.now()-u.ms)/1000:s.pos)+(s.versatz||0),da=z>-.02&&z<(v.duration||1e9)+.05,laeuft=u.spielt&&z>=0&&z<(v.duration||1e9);
+  v.style.visibility=da?'':'hidden';
+  videoFuehre(v,z,laeuft)}}catch(e){}setTimeout(takt,60)}
+v.onloadedmetadata=()=>app('videoGroesse',{b:v.videoWidth,h:v.videoHeight});v.ondblclick=()=>app('vollbild',{video:true});
+takt()</script></html>
