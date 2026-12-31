@@ -304,6 +304,8 @@ zsh windows/bauen.sh ~/Desktop win-arm64 # anderer Zielordner (absolut) und Arch
 
 ## Lizenz
 
-MIT mit Commons Clause, siehe [LICENSE](LICENSE). Benutzen, ändern und weitergeben ist frei, auch auf bezahlten Jobs. Verkaufen (auch leicht geänderter Versionen) nur mit persönlicher Erlaubnis von MonnoTV.
+TC Marker ist Open Source unter der [GNU General Public License 3.0](LICENSE). Benutzen, ändern, weitergeben und verkaufen ist erlaubt. Wer eine geänderte Version weitergibt, muss den Quellcode unter derselben Lizenz offenlegen. Ohne Gewährleistung.
+
+Copyright © 2026 MonnoTV
 
 grandMA2 und grandMA3 sind Marken der MA Lighting Technology GmbH, TC Marker gehört nicht dazu. NDI® ist eine eingetragene Marke der Vizrt NDI AB.
