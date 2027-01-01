@@ -76,10 +76,10 @@ function maBefehl(v,ms=Date.now()){const[pool,seq,fn,an,text,art]=v;if(typeof fn
   const ers=art&&jetztNr==null?vorher?.nr??(Math.min(...l.map(x=>x.nr||1/0),1/0)<1/0?Math.min(...l.map(x=>x.nr||1/0)):1):null,nr=jetztNr??ers;
   /* Liegt da schon einer mit derselben Nummer, ist es derselbe von einem früheren Durchlauf. Ein Follow kann schon 30 ms nach dem vorigen kommen, der zählt extra. */
   const selbe=c=>{const n=c.alt?.nr??c.nr;return nr==null||n==null||n===nr};
-  if(T&&l.some(x=>Math.abs(x.roh-roh)<.06&&(!art||x.text===text)))return blitz(P.typen.indexOf(T));
+  if(T&&l.some(x=>Math.abs(x.roh-roh)<.06&&(!art||x.text===text)))return blitz(bahnen().indexOf(T));
   /* Schiebt Snap zwei kurz nacheinander zusammen, bleibt der zweite auf seiner echten Zeit, aber immer hinter dem ersten */
   const vor=l.at(-1);if(E.snap&&vor&&ms-vor.ms<2000&&roh>vor.roh&&t<=vor.t+.005)t=+(roh>vor.t+.005?roh:vor.t+(roh-vor.roh)).toFixed(4);
-  if(T&&s.cues.some(c=>c.k===T.id&&Math.abs(c.t-t)<.06&&c.i!==(vor&&ms-vor.ms<2000&&roh-vor.roh>=.06?vor.i:0)&&selbe(c)))return blitz(P.typen.indexOf(T));
+  if(T&&s.cues.some(c=>c.k===T.id&&Math.abs(c.t-t)<.06&&c.i!==(vor&&ms-vor.ms<2000&&roh-vor.roh>=.06?vor.i:0)&&selbe(c)))return blitz(bahnen().indexOf(T));
   if(!T&&P.typen.length>=MAXSP)return sag(_t(`Kein Platz für «${d0.name}», es gibt schon ${MAXSP} Spuren`,`No room for «${d0.name}», there are already ${MAXSP} lanes`),1);
   tu(()=>{const fest=T?maFest(T):new Map();if(!T){let n=d0.name;for(let j=2;P.typen.some(U=>gleich(U.n,n));j++)n=`${d0.name} ${j}`;T={id:id(),n,c:neueFarbe(P.typen),ma:adr};neu=true;maNeu.set(T.id,n);P.typen.push(T)}else if(!T.ma)T.ma=adr;
     const c={i:id(),t,k:T.id,n:'',f:0};if(T.zy)c.alt=werte(c);s.cues.push(c);l.push({i:c.i,k:T.id,t,roh,ms,text,fn,nach:vorher?ms-vorher.ms:null,ers});maListe.set(k,l);
@@ -89,7 +89,7 @@ function maBefehl(v,ms=Date.now()){const[pool,seq,fn,an,text,art]=v;if(typeof fn
     /* Was seither von Hand geändert ist, bleibt */
     for(const x of z){const c=T.zy&&x.c.alt||x.c,e=x.e;if(e.n==null||c.n===e.n)c.n=e.n=x.n;if(e.nr===undefined||(c.nr??null)===e.nr){e.nr=x.nr||null;if(e.nr)c.nr=e.nr;else delete c.nr}}
     maStimmt(T,z.map(x=>[x.c.i,x.nr]),fest);
-    cache={};if(!T.zy&&!T.frei&&(neu||s.cues.every(c=>c.k!==T.id||c.nr!=null))){const f=nummern(s).falsch;if(s.cues.some(c=>c.k===T.id&&f.has(c.i)))stelleModus(T,-1)}});blitz(P.typen.indexOf(T))}
+    cache={};if(!T.zy&&!T.frei&&(neu||s.cues.every(c=>c.k!==T.id||c.nr!=null))){const f=nummern(s).falsch;if(s.cues.some(c=>c.k===T.id&&f.has(c.i)))stelleModus(T,-1)}});blitz(bahnen().indexOf(T))}
 /* Ruft eine Sequence ihre Cues im Kreis auf, wird die Spur ein Wechsel */
 function maModus(T,s,nr){if(nr.length<3)return;const zy=Pult.zyklus(nr.map(x=>x||0)),v=ZY.some(q=>q[0]===zy)?zy:0;if(v!==(T.zy||0)&&!P.songs.some(q=>q!==s&&q.cues.some(c=>c.k===T.id))){stelleModus(T,v);if(s.zw)delete s.zw[T.id]}}
 /* In einer Wechsel-Spur ergibt sich die Nummer aus der Reihenfolge. Passt das nicht zu dem, was am Pult gedrückt wurde, oder verschiebt es andere Schläge, bekommt jeder Schlag seine eigene Nummer. */

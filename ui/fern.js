@@ -65,14 +65,14 @@ async function fernBefehl(a,v){const s=S(),x=v[0],n=Math.round(Number(x))||0;
 /* Alles, was auf Tasten stehen kann. Die App schickt nur, was sich geändert hat. */
 const fernText=x=>String(x??'').slice(0,40),fernMin=t=>{const a=Math.max(0,Math.floor(t+1e-6));return Math.floor(a/60)+':'+zwei(a%60)};
 function fernStand(){wacht();const s=S(),o={playing:+uhr.spielt,loop:+E.loop,live:+E.live,ltc:+(E.ltc&&!E.live||E.ltcLink),ltclink:+E.ltcLink,mtc:+(E.mtc&&!E.live),ndi:+E.ndi,snap:+E.snap,mode:modus,jumpmode:E.sprung,volume:Math.round(E.lautstaerke*100),
-    songs:P.songs.length,songnr:s?P.lied+1:0,song:fernText(s?.name),songnames:P.songs.slice(0,64).map(q=>fernText(q.name)),lanes:P.typen.map(T=>fernText(T.n)),lanecolors:P.typen.map(T=>T.c)};
+    songs:P.songs.length,songnr:s?P.lied+1:0,song:fernText(s?.name),songnames:P.songs.slice(0,64).map(q=>fernText(q.name)),lanes:bahnen().map(T=>fernText(T.n)),lanecolors:bahnen().map(T=>T.c)};
   const t=s?jetzt():0,D=s?dauer():0,g=s?gitter(t,s):null,l=s?.teile||[],name=i=>i<0||!l[i]?'':fernText(mName(s,i));
   const i=l.findLastIndex(m=>m[0]<=t+.001),j=l.findIndex(m=>m[0]>t+.01),q=s?fernAbschnitt(s):null,c=s?sortiert().find(c=>c.t>t+.01):null;
   let takte='',zaehl=0,schlag=0;if(g?.bpm){const b=Math.floor((t-g.start)/bd(g)+1e-6);zaehl=Math.floor(b/g.takt)+1;schlag=(b%g.takt+g.takt)%g.takt+1;if(j>=0)takte=Math.max(0,Math.ceil((l[j][0]-t)/bd(g)/g.takt-.02))}
   Object.assign(o,{tc:s?tc(t):'00:00:00:00',fps:s?.fps||30,elapsed:fernMin(t),remaining:fernMin(D-t),bpm:g?.bpm?+g.bpm.toFixed(2):0,bar:zaehl,beat:schlag,
     marker:name(i),markernr:i+1,markers:l.length,nextmarker:name(j),countdown:j<0?'':fernMin(l[j][0]-t+.999),countbars:takte,markernames:l.slice(0,64).map((m,i)=>name(i)),
     looping:s&&fernImLoop(q.a,q.b)?Math.max(1,q.i+1):0,pending:sprung?l.indexOf(sprung.m)+1:0,
-    nextcue:c?fernText(c.n||typ(c.k)?.n+' '+zahl(nummern().get(c.i))):'',nextcuelane:c?P.typen.findIndex(T=>T.id===c.k)+1:0,
+    nextcue:c?fernText(c.n||typ(c.k)?.n+' '+zahl(nummern().get(c.i))):'',nextcuelane:c?bahnen().findIndex(T=>T.id===c.k)+1:0,
     stems:(s?.stems||[]).slice(0,48).map(x=>fernText(x.n)),mutes:(s?.stems||[]).slice(0,48).map(x=>+!!x.m),solos:(s?.stems||[]).slice(0,48).map(x=>+!!x.s)});
   /* In Live zeigen die Tasten dasselbe wie die große Uhr und die Liste unten. livesignal: 0 nichts da, 1 steht, 2 läuft */
   const z=E.live&&liveQ?liveReste().find(x=>x[1]>0):null;

@@ -96,7 +96,7 @@ Zum Prüfen fragt die App nur bei GitHub nach der neuesten Version. Anmelden mus
 
 - Ein Ordner mit Stems wird ein Song. Ein Ordner mit mehreren Songs lädt alle. Einzelne Dateien werden je ein Song.
 - Audio: WAV, AIFF, MP3, M4A, AAC, FLAC, OGG, auf dem Mac auch CAF, unter Windows auch WMA.
-- Click, Guide und fertige Mixe sind automatisch stumm. Mute, Solo und Lautstärke im Reiter «Stems».
+- Click, Guide und fertige Mixe sind automatisch stumm. Mute, Solo und Lautstärke im Reiter «Stems». Ist ein Stem auf Solo, nimmt «Clear Solo» oben rechts alle Solos zurück.
 - Projekte sichern mit Cmd+S (`.tcmarker`). Beim nächsten Start ist der letzte Stand wieder da.
 - Die Audiodateien werden nur verlinkt, nicht kopiert. Stick oder Netzlaufwerk nicht abziehen, solange der Song offen ist.
 - **Fehlende Dateien:** Fehlt beim Öffnen etwas, fragt die App nach einem Ordner und sucht alles darin zusammen. «Als zusätzlichen Ort speichern» behält den alten Pfad, so findet jeder Rechner seine Dateien selbst. Von Hand: Menü «Fehlende Dateien suchen …».
@@ -151,6 +151,7 @@ Zurück auf «Jeder Schlag neu» holt die alten Namen und Fades wieder.
 - **Ab Werk:** Song, Kick 1, Kick 2, Snare 1, Snare 2, Hit 1, Hit 2. Automatisch erkannte Kicks landen in Kick 1, Snares in Snare 1, der Rest in Hit 1, jeder Takt in Song.
 - **Viele Spuren:** Bis zu 64 je Projekt. Sie bleiben gut lesbar hoch, der Rest lässt sich scrollen oder rechts am Balken ziehen.
 - **Standardspuren** (Einstellungen): Name, Farbe, Reihenfolge, Cue-Modus, fester Executor für MA3 und MA2 und das Ziel der erkannten Schläge. Gilt für neue Projekte. «Auf Projekt anwenden» passt das offene an: Spuren mit Cues bleiben, leere fallen weg.
+- **Spur löschen** (⋯ an der Spur): gilt nur für den offenen Song, auch ihre Cues werden nur dort gelöscht. «+ Spur» holt sie zurück. Eine selbst angelegte Spur verschwindet ganz, wenn sie in jedem Song gelöscht ist.
 - **Tags:** im Spurfenster, mehrere je Spur. Fest sind Licht, Video und SFX, eigene über «+ Eigener». «Nach Tags» über der Cueliste gruppiert, Klick auf die Gruppe klappt sie zu. Der Export ignoriert Tags.
 
 ### Marker
