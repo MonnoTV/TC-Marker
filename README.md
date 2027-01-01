@@ -7,6 +7,8 @@ App für Mac und Windows: Song laden, Cues per Taste setzen und mit Timecode ins
 - LTC und MTC rein und raus, LTC rein direkt auf LTC raus durchreichen
 - Live: dem Timecode am Eingang folgen, mit Countdown zu Cues und Markern
 - Fernsteuerung vom Stream Deck über Bitfocus Companion
+- Cues direkt am Pult drücken und aufnehmen (grandMA3, über OSC)
+- Timecode-Shows vom Pult importieren, mit Vorschau
 - Video ausrichten und per NDI ausgeben
 - Deutsch und Englisch
 - Updates direkt in der App
@@ -20,7 +22,7 @@ App für Mac und Windows: Song laden, Cues per Taste setzen und mit Timecode ins
 | **Mac** | [**TC-Marker-Mac.zip**](https://github.com/MonnoTV/TC-Marker/releases/latest/download/TC-Marker-Mac.zip) | Apple Silicon (M1 oder neuer), macOS 14 oder neuer |
 | **Windows** | [**TC-Marker-Windows.zip**](https://github.com/MonnoTV/TC-Marker/releases/latest/download/TC-Marker-Windows.zip) | 64-Bit-Windows 10 oder 11 |
 
-Stand: Version 2.2, in Entwicklung. Was noch nicht getestet ist, steht unter [Stand und Grenzen](#stand-und-grenzen).
+Stand: Version 2.3, in Entwicklung. Was noch nicht getestet ist, steht unter [Stand und Grenzen](#stand-und-grenzen).
 
 **Inhalt:** [Installieren](#installieren) · [Updates](#updates) · [Schnellstart](#schnellstart) · [Handbuch](#handbuch) · [Tasten](#tasten) · [Wenn etwas nicht geht](#wenn-etwas-nicht-geht) · [Selbst bauen](#selbst-bauen) · [Lizenz](#lizenz)
 
@@ -97,6 +99,7 @@ Zum Prüfen fragt die App nur bei GitHub nach der neuesten Version. Anmelden mus
 - Click, Guide und fertige Mixe sind automatisch stumm. Mute, Solo und Lautstärke im Reiter «Stems».
 - Projekte sichern mit Cmd+S (`.tcmarker`). Beim nächsten Start ist der letzte Stand wieder da.
 - Die Audiodateien werden nur verlinkt, nicht kopiert. Stick oder Netzlaufwerk nicht abziehen, solange der Song offen ist.
+- **Fehlende Dateien:** Fehlt beim Öffnen etwas, fragt die App nach einem Ordner und sucht alles darin zusammen. «Als zusätzlichen Ort speichern» behält den alten Pfad, so findet jeder Rechner seine Dateien selbst. Von Hand: Menü «Fehlende Dateien suchen …».
 - Song-Einstellungen (Timecode-Start, Framerate, Vorlauf): Doppelklick auf den Song-Reiter.
 
 ### Tempo und Beatgrid
@@ -107,14 +110,15 @@ Ein Klick auf die BPM oben öffnet: BPM von Hand, Taktart, Einrasten (Viertel bi
 
 Der Knopf oben neben den BPM schaltet um.
 
-- **Marker Mode:** `1` bis `0` springt zu Marker 1 bis 10, mit Shift zu 11 bis 20. Läuft der Song, wartet der Sprung aufs Taktende (gelbe Linie), Esc bricht ab. Unter Einstellungen → Marker Mode geht auch «Am nächsten Marker» oder «Sofort». Liegt das Ziel außerhalb vom Loop, wird die Auswahl aufgehoben.
+- **Marker Mode:** `1` bis `0` springt zu Marker 1 bis 10, mit Shift zu 11 bis 20. Eine freie Taste setzt sofort einen neuen Marker an der aktuellen Stelle. Die Nummern gehen nach der Reihenfolge im Song. Läuft der Song, wartet der Sprung aufs Taktende (gelbe Linie), Esc bricht ab. Unter Einstellungen → Marker Mode geht auch «Am nächsten Marker» oder «Sofort». Liegt das Ziel außerhalb vom Loop, wird die Auswahl aufgehoben.
 - **Cue Mode:** `1` bis `0` setzt einen Cue in die Spur.
 
 ### Cues bearbeiten
 
 - In der Cueliste Name, Zeit und Fade direkt ändern. Fade als `2` oder `1/3` (rein/raus).
 - Cues lassen sich in der Zeitleiste ziehen.
-- Mehrere wählen mit Cmd-Klick (Windows: Strg-Klick).
+- Mehrere wählen mit Cmd-Klick (Windows: Strg-Klick), einen Bereich mit Shift-Klick.
+- **In eine andere Spur:** in der Cueliste am Spurnamen oder Farbfeld anfassen und auf die Spur ziehen, mit Option (Windows: Alt) kopieren. Oder Rechtsklick auf die Zeile. Liegt dort schon ein Cue zur gleichen Zeit, bleibt der gezogene, wo er ist.
 - Widerrufen mit Cmd+Z (Strg+Z).
 
 ### Automatische Cues
@@ -136,6 +140,7 @@ Gilt für die ganze Spur, einstellbar beim automatischen Setzen oder im Spurfens
 - **Immer derselbe:** eine Sequence mit einem Cue, der Timecode springt bei jedem Schlag wieder darauf.
 - **Wechsel:** läuft im Kreis über 2, 3, 4 oder 8 Cues. Name und Fade gelten für alle Schläge mit derselben Cue-Nummer.
 - **Wechsel 1, 3 (mit Follow):** für Sequences, bei denen Cue 2 und 4 Follow-Cues sind.
+- **Nummern frei:** Cues dürfen mehrfach und durcheinander kommen, wie eine Sequence mit Gotos. Import und Aufnahme stellen das selbst ein.
 
 Zurück auf «Jeder Schlag neu» holt die alten Namen und Fades wieder.
 
@@ -144,12 +149,13 @@ Zurück auf «Jeder Schlag neu» holt die alten Namen und Fades wieder.
 ### Spuren und Tags
 
 - **Ab Werk:** Song, Kick 1, Kick 2, Snare 1, Snare 2, Hit 1, Hit 2. Automatisch erkannte Kicks landen in Kick 1, Snares in Snare 1, der Rest in Hit 1, jeder Takt in Song.
+- **Viele Spuren:** Bis zu 64 je Projekt. Sie bleiben gut lesbar hoch, der Rest lässt sich scrollen oder rechts am Balken ziehen.
 - **Standardspuren** (Einstellungen): Name, Farbe, Reihenfolge, Cue-Modus, fester Executor für MA3 und MA2 und das Ziel der erkannten Schläge. Gilt für neue Projekte. «Auf Projekt anwenden» passt das offene an: Spuren mit Cues bleiben, leere fallen weg.
 - **Tags:** im Spurfenster, mehrere je Spur. Fest sind Licht, Video und SFX, eigene über «+ Eigener». «Nach Tags» über der Cueliste gruppiert, Klick auf die Gruppe klappt sie zu. Der Export ignoriert Tags.
 
 ### Marker
 
-- `M` setzt einen Marker an der aktuellen Stelle. Steht der Song, fragt die App gleich nach dem Namen.
+- `M` setzt einen Marker an der aktuellen Stelle. Steht der Song, fragt die App gleich nach dem Namen. Im Marker Mode geht auch eine freie Zahlentaste, dann ohne Nachfrage.
 - Im Lineal: ziehen verschiebt, Klick springt hin, Doppelklick benennt oder löscht.
 - Beim Laden kommen Marker automatisch aus den Cue-Punkten der WAVs oder aus dem Reaper-Projekt im Song-Ordner. Nochmal holen: Song-Einstellungen → «Marker neu einlesen».
 - Im Reiter «Marker» stehen alle mit Zeit, Text und Takt und lassen sich direkt ändern.
@@ -205,7 +211,25 @@ Import "TCMarker_1_Songname" At Timecode 1
 
 ### Import vom Pult
 
-Cmd+I (Strg+I): eine aus grandMA3 oder grandMA2 exportierte Timecode-Show (XML) in den geladenen Song holen.
+Cmd+I (Strg+I): eine aus grandMA3 oder grandMA2 exportierte Timecode-Show (XML) holen.
+
+- Im Fenster den Song wählen, Tracks an- und abwählen und je Track die Spur bestimmen.
+- Passt kein Song zur Zeit, legt die App einen neuen mit Name und Start aus der Datei an. Audio kommt danach im Reiter «Stems» dazu.
+- Leere Spuren räumt sie auf Wunsch weg. Fader-Fahrten und Off kommen nicht mit.
+
+### Cues vom Pult aufnehmen (grandMA3)
+
+Du drückst am Pult Go, TC Marker schreibt den Cue mit Nummer und Name an die aktuelle Stelle. Jede Sequence bekommt ihre eigene Spur.
+
+1. **TC Marker:** Einstellungen → Netzwerk → Fernsteuerung einschalten («Nur dieser Rechner» für die onPC auf demselben Rechner, sonst «Im Netzwerk»), dann die Aufnahme unter «Cues vom Pult aufnehmen».
+2. **MA3:** Menu → In & Out → OSC, neue Zeile mit IP und Port aus TC Marker (ab Werk 9010), Mode UDP, Prefix leer, Send auf Yes. Oben «Enable Output» an und bei «Interface» das Netzwerk zu TC Marker wählen, für die onPC auf demselben Mac `lo0`.
+3. Oben in TC Marker **«Vom Pult»** einschalten, Song oder Live laufen lassen und am Pult die Cues drücken.
+
+- **Es kommt nichts an:** Ist das Netzwerk-Symbol unten rechts in der MA3 rot, sendet sie kein OSC. Dort bei «MA-Net Interface» eins mit Verbindung wählen.
+- **Follow- und Time-Cues** schickt das Pult wie ein normales Go+. Nach der Aufnahme fragt TC Marker, ob sie raus sollen.
+- **Flash und Temp** kommen ohne Cue-Nummer. Dann gilt der laufende Cue, sonst der erste.
+
+**Umgekehrt** steuert das Pult TC Marker: in der OSC-Zeile zusätzlich «Send Command» auf Yes, dann im Macro zum Beispiel `SendOSC 1 "/tcmarker/live,i,1"`.
 
 ### Timecode
 
@@ -261,7 +285,7 @@ Unter Windows Strg statt Cmd.
 | Taste | Was passiert |
 |---|---|
 | Leertaste | Start / Stopp |
-| `1` … `0` | Cue Mode: Cue setzen. Marker Mode: zu Marker 1–10 (mit Shift 11–20) |
+| `1` … `0` | Cue Mode: Cue setzen. Marker Mode: zu Marker 1–10 (mit Shift 11–20), freie Taste setzt einen |
 | ← → | einen Beat zurück / vor (mit Shift ein Frame) |
 | ↑ ↓ | voriger / nächster Cue (mit Shift Marker) |
 | `M` | Marker setzen |
@@ -295,7 +319,7 @@ Unter Windows Strg statt Cmd.
 | Update: «Zieh TC Marker zuerst in Programme» | App beenden, in Programme ziehen, von dort starten |
 | LTC rein zeigt nichts | Eingang in den Einstellungen wählen, Mikrofonfreigabe erlauben |
 
-Beim Melden von Fehlern hilft **Einstellungen → Info → «Infos kopieren»**. Kontakt: Discord `monnotv`.
+Beim Melden von Fehlern hilft **Einstellungen → Info → «Infos kopieren»**. Kontakt: GitHub [MonnoTV](https://github.com/MonnoTV) ([Fehler melden](https://github.com/MonnoTV/TC-Marker/issues)) oder Discord `monnotv`.
 
 ---
 
@@ -306,7 +330,7 @@ Beim Melden von Fehlern hilft **Einstellungen → Info → «Infos kopieren»**.
 - **Live** ist mit simuliertem MTC geprüft, noch nicht mit LTC und an keinem Pult.
 - Das **Companion-Modul** ist noch an keinem Stream Deck getestet, die Live-Tasten noch nicht in Companion selbst.
 - Der **MA2-Export** ist noch an keinem Pult getestet.
-- Der MA3-Export wurde mit grandMA3 onPC 2.5.1 geprüft. Seit der letzten Umbenennung und mit englischer Sprache wurde das Plugin noch nicht in der onPC ausgeführt.
+- **Aufnahme vom Pult** und **MA3-Export** sind mit der grandMA3 onPC 2.5.1 geprüft, die Aufnahme noch an keinem echten Pult. Das Plugin auf Englisch lief noch nicht in der onPC.
 
 ---
 

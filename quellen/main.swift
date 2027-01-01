@@ -59,7 +59,7 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMess
         } else { oberflaecheLaden() }
         let t = Timer(timeInterval: 0.05, repeats: true) { [weak self] _ in self?.videoTakt() }; RunLoop.main.add(t, forMode: .common)
         // Fernsteuerung: Befehle gehen an die Oberfläche, ihr Stand zurück ans Netz. Der Takt kommt von hier, damit er auch hinter anderen Fenstern läuft
-        fern.befehl = { [weak self] a, v in DispatchQueue.main.async { guard let self, self.bereit else { return }; self.ereignis("fern", ["a": a, "v": v]) } }
+        fern.befehl = { [weak self] a, v in let ms = Date().timeIntervalSince1970 * 1000; DispatchQueue.main.async { guard let self, self.bereit else { return }; self.ereignis("fern", ["a": a, "v": v, "ms": ms]) } }
         let f = Timer(timeInterval: 0.05, repeats: true) { [weak self] _ in self?.fernTakt() }; RunLoop.main.add(f, forMode: .common)
         // Geräte im Blick behalten, auch wenn der Reiter Timecode zu ist
         let g = Timer(timeInterval: 2, repeats: true) { [weak self] _ in guard let self else { return }; self.ausgabe.pruefe(); self.fern.pruefe(); self.ndi.pruefe(); if self.ausgabe.ltcLink { _ = self.ltcEin.stand() } }; RunLoop.main.add(g, forMode: .common)
@@ -126,6 +126,17 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMess
         let v = urls.filter { videoEndungen.contains($0.pathExtension.lowercased()) }; let l = songs(urls)
         if !l.isEmpty { ereignis("songs", ["songs": l]) }; if let v = v.first { ereignis("video", ["pfad": v.path, "neu": l.isEmpty]) } }
     /// Ordner mit Audiodateien = ein Song mit Stems. Einzelne Dateien = je ein Song.
+    /// Dateien mit diesen Namen (klein, NFC) in Ordnern und Unterordnern suchen
+    static func suche(_ orte: [String], _ namen: Set<String>) -> [String: Any] {
+        let fm = FileManager.default, ende = Date().addingTimeInterval(60); var aus: [String] = [], dateien = 0, n = 0, voll = false
+        func nimm(_ u: URL) { if namen.contains(u.lastPathComponent.precomposedStringWithCanonicalMapping.lowercased()) { aus.append(u.path) } }
+        for o in orte { let u = URL(fileURLWithPath: o); var ordner: ObjCBool = false
+            guard fm.fileExists(atPath: o, isDirectory: &ordner) else { continue }
+            if !ordner.boolValue { dateien += 1; nimm(u); continue }
+            guard let e = fm.enumerator(at: u, includingPropertiesForKeys: nil, options: [.skipsHiddenFiles, .skipsPackageDescendants], errorHandler: { _, _ in true }) else { continue }
+            for case let d as URL in e { n += 1; if n % 500 == 0 && Date() > ende || aus.count > 20000 { voll = true; break }; nimm(d) } }
+        return ["pfade": aus, "dateien": dateien, "voll": voll]
+    }
     func songs(_ urls: [URL]) -> [[String: Any]] {
         var aus: [[String: Any]] = []; let fm = FileManager.default
         func ton(_ u: URL) -> Bool { tonEndungen.contains(u.pathExtension.lowercased()) && !u.lastPathComponent.hasPrefix("._") }
@@ -144,7 +155,7 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMess
             it.keyEquivalentModifierMask = mod; u.addItem(it) }; i.submenu = u; m.addItem(i) }
         let c: NSEvent.ModifierFlags = .command, cs: NSEvent.ModifierFlags = [.command, .shift]
         unter("TC Marker", [(_t("Über TC Marker", "About TC Marker"), "", "info", []), (_t("Nach Updates suchen …", "Check for Updates …"), "", "update", []), ("-", "", "", []), (_t("Einstellungen …", "Settings …"), ",", "einstellungen", c), ("-", "", "", []), (_t("TC Marker ausblenden", "Hide TC Marker"), "h", "hide:", c), (_t("TC Marker beenden", "Quit TC Marker"), "q", "terminate:", c)])
-        unter(_t("Ablage", "File"), [(_t("Neues Projekt", "New Project"), "n", "neu", c), (_t("Projekt öffnen …", "Open Project …"), "o", "oeffnen", c), ("-", "", "", []), (_t("Sichern", "Save"), "s", "sichern", c), (_t("Sichern unter …", "Save As …"), "s", "sichernunter", cs), ("-", "", "", []), (_t("Songs laden …", "Load Songs …"), "l", "laden", c), (_t("Import vom Pult …", "Import from Console …"), "i", "import", c), (_t("Export fürs Pult …", "Export for Console …"), "e", "export", c)])
+        unter(_t("Ablage", "File"), [(_t("Neues Projekt", "New Project"), "n", "neu", c), (_t("Projekt öffnen …", "Open Project …"), "o", "oeffnen", c), ("-", "", "", []), (_t("Sichern", "Save"), "s", "sichern", c), (_t("Sichern unter …", "Save As …"), "s", "sichernunter", cs), ("-", "", "", []), (_t("Songs laden …", "Load Songs …"), "l", "laden", c), (_t("Fehlende Dateien suchen …", "Find Missing Files …"), "", "fehlende", []), (_t("Import vom Pult …", "Import from Console …"), "i", "import", c), (_t("Export fürs Pult …", "Export for Console …"), "e", "export", c)])
         unter(_t("Bearbeiten", "Edit"), [(_t("Widerrufen", "Undo"), "z", "undo", c), (_t("Wiederholen", "Redo"), "z", "redo", cs), ("-", "", "", []), (_t("Ausschneiden", "Cut"), "x", "cut:", c), (_t("Kopieren", "Copy"), "c", "copy:", c), (_t("Einsetzen", "Paste"), "v", "paste:", c), (_t("Alles auswählen", "Select All"), "a", "selectAll:", c)])
         unter(_t("Fenster", "Window"), [(_t("Videofenster", "Video Window"), "v", "videofenster", [.command, .option]), (_t("Vollbild", "Full Screen"), "f", "toggleFullScreen:", [.command, .control]), (_t("Im Dock ablegen", "Minimize"), "m", "performMiniaturize:", c)])
         NSApp.mainMenu = m }
@@ -238,6 +249,10 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMess
             do { let o = ((a["ordner"] as? String ?? "") as NSString).expandingTildeInPath; try FileManager.default.createDirectory(atPath: o, withIntermediateDirectories: true)
                 for f in a["dateien"] as? [[String: String]] ?? [] { try (f["text"] ?? "").write(toFile: (o as NSString).appendingPathComponent(f["name"] ?? "x"), atomically: true, encoding: .utf8) }; antwort(o, nil) } catch { antwort(nil, _t("Schreiben fehlgeschlagen: ", "Writing failed: ") + error.localizedDescription) }
         case "gibts": antwort(FileManager.default.fileExists(atPath: ((a["pfad"] as? String ?? "") as NSString).expandingTildeInPath), nil)
+        case "gibtsAlle": let l = a["pfade"] as? [String] ?? []
+            DispatchQueue.global(qos: .userInitiated).async { let da = l.filter { FileManager.default.fileExists(atPath: ($0 as NSString).expandingTildeInPath) }; DispatchQueue.main.async { antwort(da, nil) } }
+        case "suche": let orte = a["orte"] as? [String] ?? [], namen = Set(a["namen"] as? [String] ?? [])
+            DispatchQueue.global(qos: .userInitiated).async { let r = App.suche(orte, namen); DispatchQueue.main.async { antwort(r, nil) } }
         case "zeige": NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: a["pfad"] as? String ?? "")]); antwort(nil, nil)
         case "frage":
             let al = NSAlert(); al.messageText = a["titel"] as? String ?? ""; al.informativeText = a["text"] as? String ?? ""; for k in a["knoepfe"] as? [String] ?? ["OK"] { al.addButton(withTitle: k) }

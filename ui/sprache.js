@@ -11,8 +11,8 @@ if(SPRACHE==='en'&&typeof document!=='undefined'){
   const e=s=>document.querySelector(s),titel=(s,x)=>e(s).title=x,text=(s,x)=>e(s).textContent=x;
   document.documentElement.lang='en';
   titel('#play','Play/Pause (Space)');titel('#tc','Set the timecode of this song');titel('#bpm','Tempo and beat grid');
-  titel('#snap','Cues snap to eighth notes (N)');titel('#loop','Repeat the selection (R)');titel('#mark','Set a marker here (M)');
-  titel('#ltc','Send LTC as audio');titel('#mtc','Send MTC over MIDI');titel('#ndi','Send the video as an NDI source, e.g. for Capture');titel('#live','Follow the incoming timecode');
+  titel('#snap','Cues snap to eighth notes (N)');titel('#loop','Repeat the selection (R)');
+  titel('#ltc','Send LTC as audio');titel('#mtc','Send MTC over MIDI');titel('#ndi','Send the video as an NDI source, e.g. for Capture');titel('#live','Follow the incoming timecode');titel('#rec','Record cues fired on the console');e('#rec').lastChild.textContent='From console';
   text('#einst','Settings');titel('#mehr','More buttons');titel('#autob','Set cues automatically in the selected range');text('#autob','Auto Cues');
   titel('#griff','Drag to change height');titel('#griff2','Drag to change width, double-click to enlarge');
   text('[data-reiter="liste"]','Cue List');text('[data-reiter="pult"]','Console');titel('#videor','Video and automatic cues');

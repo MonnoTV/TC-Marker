@@ -55,6 +55,8 @@ final class Fern {
             ip = n.ip }
         let s = socket(AF_INET, SOCK_DGRAM, 0); guard s >= 0 else { fehler = String(cString: strerror(errno)); return }
         var a = sockaddr_in(); a.sin_len = UInt8(MemoryLayout<sockaddr_in>.size); a.sin_family = sa_family_t(AF_INET); a.sin_port = UInt16(port).bigEndian; a.sin_addr.s_addr = inet_addr(ip)
+        // Die onPC auf demselben Rechner belegt den Port ihrer OSC-Zeile für alle Adressen. Auf 127.0.0.1 geht es so trotzdem.
+        if art == "lokal" { var ja: Int32 = 1; setsockopt(s, SOL_SOCKET, SO_REUSEADDR, &ja, socklen_t(MemoryLayout<Int32>.size)) }
         let ok = withUnsafePointer(to: &a) { $0.withMemoryRebound(to: sockaddr.self, capacity: 1) { bind(s, $0, socklen_t(MemoryLayout<sockaddr_in>.size)) } }
         guard ok == 0 else { fehler = errno == EADDRINUSE ? _t("Port \(port) ist schon belegt, bitte einen anderen wählen", "Port \(port) is already in use, please choose another one") : String(cString: strerror(errno)); close(s); return }
         _ = fcntl(s, F_SETFL, O_NONBLOCK)
@@ -83,6 +85,7 @@ final class Fern {
         }
     }
     private func verteile(_ adresse: String, _ v: [Any], _ von: sockaddr_in, _ ip: String) {
+        if let m = Fern.pultSequence(adresse, v.count > 2 ? v[2] as? String : nil) { if v.count > 2, v[0] is String, let an = v[1] as? Int, an > 0, v[2] is String { befehl("ma3", [m.0, m.1] + v.prefix(3) + [m.2 ? 1 : 0]) }; return }
         guard adresse.hasPrefix("/tcmarker/") else { return }; let a = String(adresse.dropFirst(10))
         if a == "subscribe" || a == "unsubscribe" {
             var ziel = von; if let p = v.first as? Int, (1...65535).contains(p) { ziel.sin_port = UInt16(p).bigEndian }
@@ -103,6 +106,14 @@ final class Fern {
                 hoerer[k]?.alles = false
             }
         }
+    }
+
+    /// Meldung der grandMA3, dass eine Sequence bedient wurde: /13.13.<Datapool>.6.<Sequence>, davor kann ein Prefix stehen
+    static func pultSequence(_ adresse: String, _ text: String? = nil) -> (Int, Int, Bool)? {
+        let t = (adresse.split(separator: "/").last ?? "").split(separator: "."); guard t.count == 5, t[0] == t[1], Int(t[0]) != nil, Int(t[3]) != nil, let p = Int(t[2]), let s = Int(t[4]) else { return nil }
+        if t[0] == "13", t[3] == "6" { return (p, s, text?.range(of: ";[0-9]", options: .regularExpression) != nil) }
+        // Die Zahlen sind Plätze im Objektbaum und verschieben sich je Version. Mit «Name;Nummer» ist es auf jeden Fall eine Sequence.
+        return t[0] == "14" && t[3] == "7" || text?.range(of: ";[0-9]", options: .regularExpression) != nil ? (p, s, true) : nil
     }
 
     // MARK: OSC

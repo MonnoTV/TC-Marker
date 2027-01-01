@@ -26,7 +26,7 @@ input{-webkit-user-select:text;user-select:text}
 .sp:hover{background:var(--fl)}.sp.blitz{animation:b .28s ease-out}@keyframes b{from{background:var(--c)}}
 .sp>button:first-child{display:flex;align-items:center;gap:9px;flex:1;min-width:0;height:100%;text-align:left;font-weight:500}
 .sp b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.sp i{min-width:18px;height:var(--kh,18px);line-height:var(--kh,18px)!important}.sp i,.farbe{min-width:18px;height:var(--kh,18px);border-radius:4px;background:var(--c);color:#0b0b0d;font:700 11px/18px ui-monospace,Menlo,monospace;text-align:center;font-style:normal;flex:none}
+.sp i{min-width:18px;height:18px;line-height:18px!important}.sp i,.farbe{min-width:18px;height:18px;border-radius:4px;background:var(--c);color:#0b0b0d;font:700 11px/18px ui-monospace,Menlo,monospace;text-align:center;font-style:normal;flex:none}
 .sp small{color:var(--t3);font-size:12px}.sp .mehr{width:24px;height:min(24px,100%);border-radius:4px;color:var(--t3);opacity:0}.sp:hover .mehr,.sp .mehr:focus-visible{opacity:1}.sp .mehr:hover{background:var(--hoch);color:var(--t1)}
 #griff{cursor:row-resize;background:var(--fl);border-top:1px solid var(--li)}
 #griff2{cursor:col-resize;width:9px;margin:0 -4px;z-index:3}#griff2:hover{background:linear-gradient(90deg,transparent 4px,var(--hoeher) 4px 5px,transparent 5px)}
@@ -167,7 +167,6 @@ select{-webkit-appearance:none;appearance:none;background-image:url("data:image/
 .dialog>.fuss{position:sticky;bottom:-18px;margin-bottom:-18px;padding:10px 0 18px;background:var(--fl);z-index:1}.dialog.einst>.fuss{bottom:0;margin-bottom:0}
 .vkopf u{text-decoration:none}@container einst (max-width:800px){.vkopf u{display:none}.vz2 input{padding:0 5px;font-size:12.5px}}
 .klapp{max-height:calc(100vh - 16px);overflow-y:auto}.klapp>*{flex:none}
-.sp.flach{font-size:10px;line-height:11px}.sp.flach i{font-size:8.5px}.sp.flach .tn{line-height:11px}.sp.flach small{font-size:9px;line-height:11px}.sp.flach .mehr{font-size:11px;line-height:1}
 #rechts.flach:has(#asetz) h2{display:none}#rechts.flach:has(#asetz)>*{order:2}#rechts.flach:has(#asetz) .arten{order:0}#rechts.flach #asetz{order:1;position:static;margin-top:0;height:26px;box-shadow:none}
 /* Updates */
 .dialog progress{width:100%;height:8px;accent-color:var(--akz)}
@@ -198,3 +197,18 @@ select{-webkit-appearance:none;appearance:none;background-image:url("data:image/
 .lz.jetzt>i{opacity:1}.lz.jetzt,.lz.jetzt small{color:#0b0b0d}
 @container liver (max-height:210px){.lchips{padding:6px 12px 4px}#lchips{max-height:28px}}
 @media (prefers-reduced-motion:reduce){.lz{transition:none}}
+/* Spuren scrollen, wenn nicht alle ins Bild passen */
+.spf{position:absolute;left:0;right:0;bottom:0;overflow:hidden}.spi{position:absolute;inset:0;will-change:transform}
+#rec.an i{background:var(--rot)}
+/* Import vom Pult und fehlende Dateien */
+.dialog.imp,.dialog.vk{width:640px}.haken{display:flex;gap:9px;align-items:baseline;line-height:1.45}.haken input{flex:none;position:relative;top:1px}.haken b{font-weight:500;color:var(--t1)}.haken span{color:var(--t2);min-width:0}.dialog p.rot{color:var(--rot)}
+.implist,.vkl{max-height:min(320px,38vh);overflow-y:auto;min-height:60px;flex:none}
+.impr{display:grid;grid-template-columns:18px minmax(0,1fr) 44px minmax(0,220px);gap:10px;align-items:center;height:32px;padding:0 6px;border-radius:4px}.impr:not(.impk):hover{background:var(--feld)}.impr b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.impr .num{text-align:right;color:var(--t2)}.impr.aus b{color:var(--t3)}.impk{color:var(--t3);font-size:12px;height:24px;position:sticky;top:0;background:var(--fl);z-index:1}.impk span:nth-child(3){text-align:right}
+.impr select,.vkz select{height:26px;border-radius:4px;background:var(--bg);padding:0 8px;width:100%;min-width:0}.impr select:disabled{opacity:.4}
+.vkz{display:grid;gap:4px;padding:9px 6px;border-top:1px solid var(--li)}.vkz:first-child{border-top:0}.vkz>div{display:flex;justify-content:space-between;gap:12px}.vkz b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vkz span{flex:none;color:var(--gelb)}.vkz span.gut{color:var(--gut)}.vkz span.leise{color:var(--t3)}.vkz small{color:var(--t3);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vkz select.offen{box-shadow:inset 0 0 0 1px var(--gelb)}.vka{display:grid;gap:8px}
+/* Lange Namen vom Pult: in der Liste eine Zeile, im Spurkopf mehr Platz (⋯ liegt über der Zahl) */
+.zeile>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+/* Cues aus der Liste auf eine Spur ziehen */
+.zeile .griff,.zeile .m{cursor:grab}.zieht,.zieht *{cursor:grabbing!important;user-select:none!important;-webkit-user-select:none!important}.sp.ziel{background:var(--hoch);box-shadow:inset 3px 0 0 var(--c)}
+#zug{position:fixed;z-index:60;pointer-events:none;background:var(--hoch);color:var(--t1);border-radius:6px;padding:6px 10px;font-weight:500;box-shadow:0 6px 20px rgba(0,0,0,.45);white-space:nowrap}#zug[hidden]{display:none}
+.spi .sp .mehr{position:absolute;right:4px;top:50%;transform:translateY(-50%)}.spi .sp:hover small,.spi .sp:focus-within small{opacity:0}

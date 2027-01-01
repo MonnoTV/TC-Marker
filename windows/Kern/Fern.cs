@@ -40,6 +40,7 @@ public sealed class Fern {
         }
     }
     void Verteile(string adresse, object[] v, IPEndPoint von) {
+        if (PultSequence(adresse, v.Length > 2 ? v[2] as string : null) is { } m) { if (v.Length > 2 && v[0] is string && v[1] is int an && an > 0 && v[2] is string) Befehl("ma3", [m.Pool, m.Sequence, .. v[..3], m.Neu ? 1 : 0]); return; }
         if (!adresse.StartsWith("/tcmarker/", StringComparison.Ordinal)) return; var a = adresse[10..];
         if (a is "subscribe" or "unsubscribe") { var ziel = v.Length > 0 && v[0] is int p && p is > 0 and <= 65535 ? new IPEndPoint(von.Address, p) : von; var k = ziel.ToString();
             lock (sperre) { if (a == "unsubscribe") { hoerer.Remove(k); return; } Alt(); if (hoerer.ContainsKey(k) || hoerer.Count < 16) hoerer[k] = new Hoerer(ziel); } }
@@ -52,6 +53,13 @@ public sealed class Fern {
             foreach (var x in doc.RootElement.EnumerateObject()) { var args = x.Value.ValueKind == JsonValueKind.Array ? x.Value.EnumerateArray().Select(Wert).ToArray() : [Wert(x.Value)]; var d = Packe("/tcmarker/" + x.Name, args); if (!stand.TryGetValue(x.Name, out var alt) || !alt.AsSpan().SequenceEqual(d)) { stand[x.Name] = d; anders.Add(d); } }
             foreach (var h in hoerer.Values) { foreach (var d in h.Alles ? stand.Values.ToList() : anders) try { socket.SendTo(d, h.Ziel); } catch (SocketException) { } h.Alles = false; } } }
     static object Wert(JsonElement e) => e.ValueKind switch { JsonValueKind.String => e.GetString()!, JsonValueKind.Number => e.GetDouble(), JsonValueKind.True => 1d, _ => 0d };
+
+    /// Meldung der grandMA3, dass eine Sequence bedient wurde: /13.13.<Datapool>.6.<Sequence>, davor kann ein Prefix stehen
+    public static (int Pool, int Sequence, bool Neu)? PultSequence(string adresse, string? text = null) {
+        var t = adresse[(adresse.LastIndexOf('/') + 1)..].Split('.'); if (t.Length != 5 || t[0] != t[1] || !int.TryParse(t[0], out _) || !int.TryParse(t[3], out _) || !int.TryParse(t[2], out var p) || !int.TryParse(t[4], out var s)) return null;
+        bool strich = text != null && System.Text.RegularExpressions.Regex.IsMatch(text, ";[0-9]"); if (t[0] == "13" && t[3] == "6") return (p, s, strich);
+        // Die Zahlen sind Plätze im Objektbaum und verschieben sich je Version. Mit «Name;Nummer» ist es auf jeden Fall eine Sequence.
+        return t[0] == "14" && t[3] == "7" || strich ? (p, s, true) : null; }
 
     // MARK: OSC
     public static byte[] Packe(string adresse, object[] args) {

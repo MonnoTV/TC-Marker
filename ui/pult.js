@@ -151,10 +151,20 @@ local function main(display)
     end end
     for _, e in ipairs(reihe) do if not da[e] and not D.exfest[seite .. "." .. e] then return e end end
   end
+  -- Create geht nur bis etwas hinter die höchste belegte Nummer. Weiter oben: auf einem freien Platz anlegen und hinschieben.
+  local function anlegen(pool, art, n)
+    local x = pool:Create(n)
+    if x then return x end
+    local f = 1
+    while pool[f] do f = f + 1 end
+    if not pool:Create(f) then return nil end
+    Cmd("Move " .. art .. " " .. f .. " At " .. art .. " " .. n .. " /NoConfirmation")
+    return pool[n]
+  end
   local ok, fehler = pcall(function()
     for si, song in ipairs(D.songs) do
       local tn = tcAb + si - 1
-      local tc = dp.Timecodes[tn] or dp.Timecodes:Create(tn)
+      local tc = dp.Timecodes[tn] or anlegen(dp.Timecodes, "Timecode", tn)
       if not tc then error("Timecode " .. tn .. W(" lässt sich nicht anlegen", " cannot be created")) end
       tc.Name = song.name
       tc.FrameReadout = song.fps .. " fps"
@@ -198,12 +208,16 @@ local function main(display)
         else
         local lassen = seq.nr ~= nil and (alt[s] ~= nil or gemeldet[s] ~= nil)
         if not gemeldet[s] then gemeldet[s] = true; liste[#liste + 1] = s end
-        q = dp.Sequences[s] or dp.Sequences:Create(s)
+        q = dp.Sequences[s] or anlegen(dp.Sequences, "Sequence", s)
         if not q then error("Sequence " .. s .. W(" lässt sich nicht anlegen", " cannot be created")) end
         if not lassen then q.Name = seq.name end
         local fertig = {}
         for _, c in ipairs(q:Children()) do if c.no then da[zahl(c.no)] = c end end
-        for _, c in ipairs(seq.cues) do
+        -- In aufsteigender Reihenfolge anlegen, auch wenn der Song die Cues durcheinander ruft
+        local reihum = {}
+        for i, c in ipairs(seq.cues) do reihum[i] = c end
+        table.sort(reihum, function(a, b) if a[1] ~= b[1] then return a[1] < b[1] end return a[3] < b[3] end)
+        for _, c in ipairs(reihum) do
           local k = math.floor(c[1] * 1000 + 0.5)
           if not fertig[k] then -- ein Cue kann mehrere Schläge haben
           fertig[k] = true
@@ -340,13 +354,14 @@ function ma2({songs:alleSongs,opt:o,fest:alle=[],seqNr={}}){const songs=alleSong
 /* Zeitangaben aus MA3: 75.5 · 1:15.5 · 1m15.5 · 1h00m15.5, mit :ff am Ende als Frames */
 function zeit(x,fps=30){x=String(x??'').trim();if(!x)return 0;let m;if(/^-?[\d.]+$/.test(x))return+x;if((m=x.match(/^(?:(\d+)d)?(?:(\d+)h)?(?:(\d+)m)?(?:([\d.]+))?(?:[:](\d+))?s?$/)))return(+m[1]||0)*86400+(+m[2]||0)*3600+(+m[3]||0)*60+(+m[4]||0)+(+m[5]||0)/fps;const t=x.split(':').map(Number);return t.some(isNaN)?NaN:t.reduce((a,b)=>a*60+b,0)}
 function lies(text){const d=new DOMParser().parseFromString(text.replace(/^\uFEFF/,''),'application/xml');if(d.querySelector('parsererror'))throw Error(ue('Die Datei ist kein lesbares XML','The file is not readable XML'));const alle=(e,n)=>[...e.getElementsByTagName(n)],w=d.documentElement.tagName;
-  if(w==='GMA3'){const t=alle(d,'Timecode')[0];if(!t)throw Error(ue('Darin steckt keine Timecode-Show. In der MA3: Export Timecode 1','There is no timecode show in there. On the MA3: Export Timecode 1'));const fps=parseInt(t.getAttribute('FrameReadout'))||30,spuren=new Map();
+  if(w==='GMA3'){const t=alle(d,'Timecode')[0];if(!t)throw Error(ue('Darin steckt keine Timecode-Show. In der MA3: Export Timecode 1','There is no timecode show in there. On the MA3: Export Timecode 1'));const fps=parseInt(t.getAttribute('FrameReadout'))||30,spuren=new Map();let weg=alle(t,'FaderEvent').length;
     for(const tr of alle(t,'Track')){const ziel=(tr.getAttribute('Target')||'').match(/Sequences\.(.+)$/)?.[1]?.replace(/^"|"$/g,''),name=tr.getAttribute('Name')||(ziel?/^\d+$/.test(ziel)?'Sequence '+ziel:ziel:'Import'),cues=spuren.get(name)||[];
-      for(const r of alle(tr,'TimeRange')){const s0=zeit(r.getAttribute('Start'),fps);for(const e of alle(r,'CmdEvent')){const k=alle(e,'RealtimeCmd')[0],tok=k?.getAttribute('ExecToken')||e.getAttribute('Token')||e.getAttribute('Name')||'';if(k?.getAttribute('Status')==='Off'||/^off$/i.test(tok))continue;const v=(k?.getAttribute('ValCueDestination')||'').split('.').pop(),nr=/^\d+$/.test(v)&&+v>0?+v/1000:null,x=zeit(e.getAttribute('Time'),fps)+s0,nm=e.getAttribute('CueDestination')||'';if(!isNaN(x))cues.push({t:x,name:/^Cue [\d.]+$/.test(nm)?'':nm,nr})}}if(cues.length)spuren.set(name,cues)}
-    const marker=alle(t,'Marker').map(e=>[zeit(e.getAttribute('Start'),fps),e.getAttribute('Name')||'']).filter(m=>!isNaN(m[0]));return{spuren:fertig(spuren),marker,versatz:zeit(t.getAttribute('OffsetTCSlot'),fps)||0}}
-  if(w==='MA'){const t=alle(d,'Timecode')[0];if(!t)throw Error(ue('Darin steckt keine Timecode-Show. In der MA2: Export Timecode 1 "Name"','There is no timecode show in there. On the MA2: Export Timecode 1 "Name"'));const fps=parseInt(t.getAttribute('frame_format'))||30,spuren=new Map();for(const tr of alle(t,'Track')){const name=alle(tr,'Object')[0]?.getAttribute('name')||'Import',cues=spuren.get(name)||[];for(const e of alle(tr,'Event')){if(e.getAttribute('pressed')==='false'||/off/i.test(e.getAttribute('command')||''))continue;cues.push({t:(+e.getAttribute('time')||0)/fps,name:alle(e,'Cue')[0]?.getAttribute('name')||'',nr:+alle(alle(e,'Cue')[0]||e,'No').at(-1)?.textContent||null})}if(cues.length)spuren.set(name,cues)}return{versatz:(+t.getAttribute('offset')||0)/fps,spuren:fertig(spuren).map(z=>({...z,cues:z.cues.map(c=>({...c,nr:null}))}))}}
+      for(const r of alle(tr,'TimeRange')){const s0=zeit(r.getAttribute('Start'),fps);for(const e of alle(r,'CmdEvent')){const k=alle(e,'RealtimeCmd')[0],tok=k?.getAttribute('ExecToken')||e.getAttribute('Token')||e.getAttribute('Name')||'';if(k?.getAttribute('Status')==='Off'||/^off$/i.test(tok)){weg++;continue}const v=(k?.getAttribute('ValCueDestination')||'').split('.').pop(),nr=/^\d+$/.test(v)&&+v>0?+v/1000:null,x=zeit(e.getAttribute('Time'),fps)+s0,nm=e.getAttribute('CueDestination')||'';if(!isNaN(x))cues.push({t:x,name:/^Cue [\d.]+$/.test(nm)?'':nm,nr})}}if(cues.length)spuren.set(name,cues)}
+    const marker=alle(t,'Marker').map(e=>[zeit(e.getAttribute('Start'),fps),e.getAttribute('Name')||'']).filter(m=>!isNaN(m[0]));return{name:t.getAttribute('Name')||'',fps,weg,spuren:fertig(spuren),marker,versatz:zeit(t.getAttribute('OffsetTCSlot'),fps)||0}}
+  if(w==='MA'){const t=alle(d,'Timecode')[0];if(!t)throw Error(ue('Darin steckt keine Timecode-Show. In der MA2: Export Timecode 1 "Name"','There is no timecode show in there. On the MA2: Export Timecode 1 "Name"'));const fps=parseInt(t.getAttribute('frame_format'))||30,spuren=new Map();for(const tr of alle(t,'Track')){const name=alle(tr,'Object')[0]?.getAttribute('name')||'Import',cues=spuren.get(name)||[];for(const e of alle(tr,'Event')){if(e.getAttribute('pressed')==='false'||/off/i.test(e.getAttribute('command')||''))continue;cues.push({t:(+e.getAttribute('time')||0)/fps,name:alle(e,'Cue')[0]?.getAttribute('name')||'',nr:+alle(alle(e,'Cue')[0]||e,'No').at(-1)?.textContent||null})}if(cues.length)spuren.set(name,cues)}return{name:t.getAttribute('name')||'',fps,versatz:(+t.getAttribute('offset')||0)/fps,spuren:fertig(spuren).map(z=>({...z,frei:false,nrWeg:false,cues:z.cues.map(c=>({...c,nr:null}))}))}}
   throw Error(ue('Das ist kein Export aus grandMA3 oder grandMA2','This is not an export from grandMA3 or grandMA2'))}
-/* Nummern nur übernehmen, wenn sie aufsteigen (Cues können mehrfach vorkommen) */
-function fertig(m){return[...m].map(([name,c])=>{c.sort((a,b)=>a.t-b.t);let v=0;const ok=c.every(x=>{const r=x.nr>v;v=x.nr;return r}),h=Math.max(...c.map(x=>x.nr||0)),zyklus=h&&c.length>h&&c.every((x,i)=>x.nr===i%h+1)?h:0;const h2=(h+1)/2,zwei=!zyklus&&h>1&&h%2===1&&c.length>h2&&c.every((x,i)=>x.nr===(i%h2)*2+1)?100+h2:0;return{name,zyklus:zyklus||zwei,roh:c.map(x=>x.nr),cues:ok?c:c.map(x=>({...x,nr:null}))}})}
-return{ma3,ma2,lies,zeit}})();
+/* Nummern übernehmen, wenn jeder Cue eine hat. frei: Sie steigen nicht an, weil Cues mehrfach vorkommen oder springen. */
+function zyklus(l){const h=Math.max(...l),z=h&&l.length>h&&l.every((x,i)=>x===i%h+1)?h:0,h2=(h+1)/2;return z||(h>1&&h%2===1&&l.length>h2&&l.every((x,i)=>x===(i%h2)*2+1)?100+h2:0)}
+function fertig(m){return[...m].map(([name,c])=>{c.sort((a,b)=>a.t-b.t);let v=0;const ok=c.every(x=>{const r=x.nr>v;v=x.nr;return r}),alle=c.every(x=>x.nr>0);return{name,frei:!ok&&alle,nrWeg:!ok&&!alle&&c.some(x=>x.nr>0),zyklus:zyklus(c.map(x=>x.nr||0)),roh:c.map(x=>x.nr),cues:ok||alle?c:c.map(x=>({...x,nr:null}))}})}
+return{ma3,ma2,lies,zeit,zyklus}})();
 if(typeof module!=='undefined')module.exports=Pult;

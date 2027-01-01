@@ -8,8 +8,8 @@
   <button class="knopf" id="modus"><span>Marker Mode</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1 3.500h9.500M8 1l2.500 2.500L8 6M11 8.500H1.500M4 6 1.500 8.500 4 11"/></svg></button>
   <button class="schalt" id="snap" title="Cues rasten auf Achtel ein (N)"><i></i>Beat-Snap</button>
   <button class="schalt" id="loop" title="Auswahl wiederholen (R)"><i></i>Loop</button>
-  <button class="knopf" id="mark" title="Marker an dieser Stelle setzen (M)">+ Marker</button>
   <span class="luecke"></span>
+  <button class="schalt" id="rec" title="Cues aufnehmen, die am Pult ausgelöst werden" hidden><i></i>Vom Pult</button>
   <button class="schalt" id="live" title="Dem Timecode am Eingang folgen"><i></i>Live</button>
   <button class="schalt" id="ltc" title="LTC über Audio ausgeben"><i></i>LTC</button>
   <button class="schalt" id="mtc" title="MTC über MIDI ausgeben"><i></i>MTC</button>
@@ -39,6 +39,7 @@
 <footer id="last" title="Auslastung vom ganzen Rechner"><span data-l="cpu">CPU <b class="num">–</b><i></i></span><span data-l="gpu">GPU <b class="num">–</b><i></i></span><span data-l="ram">RAM <b class="num">–</b><i></i></span></footer>
 <div id="leer" hidden></div>
 <div id="hinweis" role="status"></div>
+<div id="zug" hidden></div>
 <div id="ueber"></div>
-<script src="sprache.js"></script><script src="pult.js"></script><script src="videolauf.js"></script><script src="tracks.js"></script><script src="update.js"></script><script src="fern.js"></script><script src="live.js"></script><script src="app.js"></script>
+<script src="sprache.js"></script><script src="pult.js"></script><script src="videolauf.js"></script><script src="tracks.js"></script><script src="update.js"></script><script src="fern.js"></script><script src="live.js"></script><script src="orte.js"></script><script src="import.js"></script><script src="app.js"></script>
 </body></html>

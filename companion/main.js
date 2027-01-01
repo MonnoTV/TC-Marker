@@ -7,7 +7,7 @@ export const UpgradeScripts = []
 
 const WEISS = combineRgb(255, 255, 255), SCHWARZ = combineRgb(0, 0, 0), GRAU = combineRgb(30, 34, 40)
 const GRUEN = combineRgb(0, 130, 65), GELB = combineRgb(242, 184, 75), ROT = combineRgb(170, 40, 40), BLAU = combineRgb(40, 90, 160)
-const ANZ = { marker: 32, lane: 16, song: 24, stem: 16 }
+const ANZ = { marker: 32, lane: 64, song: 24, stem: 16 }
 /* Ändern sich laufend und brauchen keine neue Prüfung der Farben */
 const LAUFEND = new Set(['tc', 'tc_h', 'tc_m', 'tc_s', 'tc_f', 'elapsed', 'remaining', 'beat', 'bar', 'countdown', 'countbars', 'livecount'])
 
@@ -245,7 +245,7 @@ export default class TCMarker extends InstanceBase {
 			}
 		mitNummer('marker_jump', t('Zu Marker Nummer … (Sprungart der App)', 'Jump to marker number … (app jump mode)'), 'Marker', 999, 'marker/jump')
 		einfach('marker_cancel', t('Wartenden Sprung abbrechen', 'Cancel pending jump'), 'marker/cancel')
-		mitNummer('cue', t('Cue setzen in Spur …', 'Set cue in lane …'), t('Spur', 'Lane'), 16)
+		mitNummer('cue', t('Cue setzen in Spur …', 'Set cue in lane …'), t('Spur', 'Lane'), 64)
 		einfach('cue_prev', t('Zum letzten Cue', 'Previous cue'), 'cue/prev')
 		einfach('cue_next', t('Zum nächsten Cue', 'Next cue'), 'cue/next')
 		einfach('undo', t('Widerrufen', 'Undo'))
