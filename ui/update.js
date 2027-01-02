@@ -4,20 +4,24 @@ let UPD={stand:''},GH={angemeldet:false,name:'',moeglich:false},updProzent=null,
 
 async function updatePruefen(vonHand){
   try{UPD=await app('updatePruefe');GH=await app('githubStand')}catch(e){UPD={stand:'fehler',text:e.message}}
+  /* Wer selbst sucht, will es wissen: dann gilt das Überspringen nicht mehr */
+  if(vonHand&&E.updSkip){E.updSkip='';sichereBald()}
   updKnopf();updInfo();
-  if(UPD.stand==='neu'){if(!updStoert())updDialog();else sag(_t(`TC Marker ${UPD.version} ist da. Oben auf «Update», wenn es passt.`,`TC Marker ${UPD.version} is available. Click «Update» at the top when it suits you.`))}
+  if(UPD.stand==='neu'&&UPD.version!==E.updSkip){if(!updStoert())updDialog();else sag(_t(`TC Marker ${UPD.version} ist da. Oben auf «Update», wenn es passt.`,`TC Marker ${UPD.version} is available. Click «Update» at the top when it suits you.`))}
   /* Einmal fragen, danach steht es unter Einstellungen, Info */
   else if(UPD.stand==='anmelden'&&GH.moeglich&&!vonHand&&!E.updGefragt&&!updStoert())updAnmeldeFrage();
   return UPD}
 /* Während einer Show oder mitten in einem Dialog platzt nichts auf */
 const updStoert=()=>uhr.spielt||E.live||E.ltc||E.ltcLink||!!$('.schleier');
-function updKnopf(){const b=$('#upd'),neu=UPD.stand==='neu';b.hidden=!neu;if(neu){b.textContent=`Update ${UPD.version}`;b.title=_t('Neue Version laden und installieren','Download and install the new version')}passeKopf()}
+function updKnopf(){const b=$('#upd'),neu=UPD.stand==='neu'&&UPD.version!==E.updSkip;b.hidden=!neu;if(neu){b.textContent=`Update ${UPD.version}`;b.title=_t('Neue Version laden und installieren','Download and install the new version')}passeKopf()}
 
 function updDialog(){
   if(UPD.stand!=='neu')return;
-  dialog(`<h1>${_t(`TC Marker ${esc(UPD.version)} ist da`,`TC Marker ${esc(UPD.version)} is available`)}</h1><p>${_t(`Du hast ${esc(UPD.eigene)}. Die App lädt das Update, ersetzt sich selbst und startet neu. Dein Projekt bleibt, Widerrufen beginnt von vorn.`,`You have ${esc(UPD.eigene)}. The app downloads the update, replaces itself and restarts. Your project stays, the undo history starts over.`)}</p>${UPD.neu?.length?`<ul class="neues">${UPD.neu.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}<div class="fuss"><button class="knopf" data-spaeter>${_t('Später','Later')}</button><button class="knopf stark" data-jetzt>${_t('Jetzt aktualisieren','Update now')}</button></div>`,d=>{$('[data-spaeter]',d).onclick=schliesse;$('[data-jetzt]',d).onclick=updInstallieren})}
+  dialog(`<h1>${_t(`TC Marker ${esc(UPD.version)} ist da`,`TC Marker ${esc(UPD.version)} is available`)}</h1><p>${_t(`Du hast ${esc(UPD.eigene)}. Die App lädt das Update, ersetzt sich selbst und startet neu. Dein Projekt bleibt, Widerrufen beginnt von vorn.`,`You have ${esc(UPD.eigene)}. The app downloads the update, replaces itself and restarts. Your project stays, the undo history starts over.`)}</p>${UPD.neu?.length?`<ul class="neues">${UPD.neu.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}<div class="fuss"><button class="knopf" data-skip style="margin-right:auto">${_t('Version überspringen','Skip this version')}</button><button class="knopf" data-spaeter>${_t('Später','Later')}</button><button class="knopf stark" data-jetzt>${_t('Jetzt aktualisieren','Update now')}</button></div>`,d=>{$('[data-spaeter]',d).onclick=schliesse;$('[data-jetzt]',d).onclick=updInstallieren;$('[data-skip]',d).onclick=()=>{E.updSkip=UPD.version;sichereBald();updKnopf();schliesse();sag(_t(`${UPD.version} wird nicht mehr gemeldet. Unter Einstellungen, Info kannst du sie trotzdem holen.`,`${UPD.version} will not be announced again. You can still get it under Settings, Info.`))}})}
 
 async function updInstallieren(){
+  /* Wer sie doch holt, braucht auch den Knopf oben wieder */
+  if(E.updSkip){E.updSkip='';sichereBald();updKnopf()}
   updProzent=0;
   const d=dialog(`<h1>${_t('Update wird geladen','Downloading update')}</h1><progress id="updbalken" max="100" value="0"></progress><p id="updtext">0 %</p><div class="fuss"><button class="knopf" data-ab>${_t('Abbrechen','Cancel')}</button></div>`,d=>$('[data-ab]',d).onclick=schliesse);
   try{
@@ -50,6 +54,7 @@ async function ghFertig(d){
 const updText=()=>({neu:_t(`Version ${UPD.version} ist da`,`Version ${UPD.version} is available`),aktuell:_t('Du hast die neueste Version','You have the latest version'),anmelden:GH.moeglich?_t('Dafür bei GitHub anmelden','Sign in with GitHub for this'):_t('Auf GitHub ist keine Version zu finden','No version found on GitHub'),keinZugriff:_t('Dein GitHub-Konto hat keinen Zugriff auf TC Marker','Your GitHub account has no access to TC Marker'),offline:_t('GitHub ist gerade nicht erreichbar','GitHub cannot be reached right now'),fehler:UPD.text||_t('Suche fehlgeschlagen','Search failed'),sucht:_t('Sucht …','Searching …')})[UPD.stand]||_t('Noch nicht gesucht','Not checked yet');
 function updInfo(){const e=$('#updinfo');if(!e)return;
   const konto=GH.angemeldet?`<dt>GitHub</dt><dd>${esc(GH.name||_t('angemeldet','signed in'))}<button class="knopf" data-gh="ab">${_t('Abmelden','Sign out')}</button></dd>`:GH.moeglich?`<dt>GitHub</dt><dd>${_t('nicht angemeldet','not signed in')}<button class="knopf" data-gh="an">${_t('Mit GitHub anmelden','Sign in with GitHub')}</button></dd>`:'';
-  e.innerHTML=`<dt>Status</dt><dd>${esc(updText())}<button class="knopf${UPD.stand==='neu'?' stark':''}" data-such>${UPD.stand==='neu'?_t('Jetzt aktualisieren','Update now'):_t('Jetzt suchen','Check now')}</button></dd>${konto}`;
-  $('[data-such]',e).onclick=async()=>{if(UPD.stand==='neu')return updDialog();UPD={stand:'sucht'};updInfo();await updatePruefen(true)};
+  e.innerHTML=`<dt>Status</dt><dd>${esc(updText())}<button class="knopf${UPD.stand==='neu'?' stark':''}" data-updsuch>${UPD.stand==='neu'?_t('Jetzt aktualisieren','Update now'):_t('Jetzt suchen','Check now')}</button></dd><dt>${_t('Beim Start','At startup')}</dt><dd><label class="haken"><input type="checkbox" data-auto${E.updAus?'':' checked'}>${_t('nach Updates suchen','check for updates')}</label></dd>${konto}`;
+  $('[data-auto]',e).onchange=x=>{E.updAus=!x.target.checked;sichereBald()};
+  $('[data-updsuch]',e).onclick=async()=>{if(UPD.stand==='neu')return updDialog();UPD={stand:'sucht'};updInfo();await updatePruefen(true)};
   const g=$('[data-gh]',e);if(g)g.onclick=async()=>{if(g.dataset.gh==='an')return ghAnmelden();await app('githubAbmelden');GH=await app('githubStand');UPD={stand:''};updKnopf();updInfo()}}

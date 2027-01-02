@@ -71,6 +71,8 @@ Ab Version 2.1 sucht die App bei jedem Start nach einer neuen Version. Gibt es e
 
 - Installiert wird nie von allein, und während ein Song oder LTC läuft, geht kein Fenster auf. Oben steht dann nur der Knopf «Update».
 - Von Hand suchen: Einstellungen → Info → «Jetzt suchen».
+- **«Version überspringen»** im Hinweis: Diese Version meldet sich nicht mehr, unter Info gibt es sie trotzdem.
+- Wer beim Start gar nicht suchen lassen will, nimmt unter Einstellungen → Info den Haken weg.
 - Geladen wird nur, was mit dem Schlüssel des Herausgebers unterschrieben ist.
 - Mac: Die App muss im Ordner **Programme** liegen. Nach einem Update fragt macOS wieder nach dem Mikrofon.
 - Windows: Liegt die App in einem geschützten Ordner, fragt Windows beim Update **«Änderungen zulassen?»**. Das geht ab Version 2.3.2. Wer mit einer älteren Version in so einem Ordner sitzt, entpackt 2.3.2 einmal von Hand.
@@ -321,7 +323,7 @@ Unter Windows Strg statt Cmd.
 | Update: «Zieh TC Marker zuerst in Programme» | App beenden, in Programme ziehen, von dort starten |
 | LTC rein zeigt nichts | Eingang in den Einstellungen wählen, Mikrofonfreigabe erlauben |
 
-Beim Melden von Fehlern hilft **Einstellungen → Info → «Infos kopieren»**. Kontakt: GitHub [MonnoTV](https://github.com/MonnoTV) ([Fehler melden](https://github.com/MonnoTV/TC-Marker/issues)) oder Discord `monnotv`.
+Fehler meldest du am schnellsten über **Einstellungen → Info → «Fehler melden»**, Version und System stehen dann schon drin (GitHub-Konto nötig). Kontakt: GitHub [MonnoTV](https://github.com/MonnoTV) ([Fehler melden](https://github.com/MonnoTV/TC-Marker/issues)) oder Discord `monnotv`.
 
 ---
 

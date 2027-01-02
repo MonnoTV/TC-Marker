@@ -95,6 +95,7 @@ public sealed class Fenster : Form { readonly WebView2 web = new() { Dock = Dock
             case "updateEinspielen": return await UpdateEinspielen();
             case "githubStand": return update.Stand();
             case "githubAnmelden": return await update.Anmelden();
+            case "fehlerMelden": { var seite = "https://github.com/" + Updater.Repo + "/issues/new?body=" + Uri.EscapeDataString(a.T("text")); if (!test) Process.Start(new ProcessStartInfo(seite) { UseShellExecute = true }); return seite; }
             case "githubOeffnen": if (!test) Process.Start(new ProcessStartInfo(update.Anmeldeseite.ToString()) { UseShellExecute = true }); return null;
             case "githubAbbrechen": update.Abbrechen(); return null;
             case "githubAbmelden": update.Abmelden(); return null;

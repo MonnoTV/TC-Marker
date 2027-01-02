@@ -286,6 +286,8 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMess
         case "updateEinspielen": Task { @MainActor in do { try updater.einspielen(); antwort(true, nil); DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { NSApp.terminate(nil) } } catch { antwort(nil, error.localizedDescription) } }
         case "githubStand": Task { @MainActor in antwort(updater.stand(), nil) }
         case "githubAnmelden": Task { do { let r = try await updater.anmelden(); DispatchQueue.main.async { antwort(r, nil) } } catch { DispatchQueue.main.async { antwort(nil, error.localizedDescription) } } }
+        case "fehlerMelden": var u = URLComponents(string: "https://github.com/\(Updater.repo)/issues/new")!; u.queryItems = [URLQueryItem(name: "body", value: a["text"] as? String ?? "")]
+            if !testlauf, let z = u.url { NSWorkspace.shared.open(z) }; antwort(u.url?.absoluteString, nil)
         case "githubOeffnen": Task { @MainActor in updater.seiteOeffnen(); antwort(nil, nil) }
         case "githubAbbrechen": Task { @MainActor in updater.abbrechen(); antwort(nil, nil) }
         case "githubAbmelden": Task { @MainActor in updater.abmelden(); antwort(nil, nil) }
