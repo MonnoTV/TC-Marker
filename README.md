@@ -270,6 +270,8 @@ TC Marker lässt sich mit [Bitfocus Companion](https://bitfocus.io/companion) vo
 2. «Companion-Modul speichern …» und in Companion unter «Modules» mit «Import module package» laden.
 3. Verbindung «TC Marker» anlegen, IP und Port aus TC Marker eintragen.
 
+**Fertige Seiten für 15 Tasten** (ab 2.3.4, Companion 5.1 oder neuer): «Fertige Seiten speichern …» legt Probe, Programmieren und Show in deine Downloads. Nach dem Modul und der Verbindung jede Datei in Companion unter «Import / Export» importieren und auf drei Seiten hintereinander legen. Die Taste unten rechts blättert. Auf «Show» lösen LTC, MTC, Live, Song vor und zurück und Pause erst nach 1 Sekunde Halten aus.
+
 OSC hat kein Passwort. Im Show-Netz das passende Netzwerk wählen und nur die IP vom Companion-Rechner zulassen.
 
 Im selben Reiter: Netzwerk, Quellenname und Gruppen für NDI.

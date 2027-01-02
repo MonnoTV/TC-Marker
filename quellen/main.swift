@@ -271,6 +271,15 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMess
             if (a["an"] as? String ?? "aus") != "aus" { fernWach = fernWach ?? ProcessInfo.processInfo.beginActivity(options: .userInitiatedAllowingIdleSystemSleep, reason: _t("Fernsteuerung", "Remote control")) } else if let w = fernWach { ProcessInfo.processInfo.endActivity(w); fernWach = nil }
             antwort(fern.status(), nil)
         case "fernInfo": antwort(fern.status(), nil)
+        case "seitenSpeichern":
+            do { let von = ui.appendingPathComponent(_t("companion-seiten/de", "companion-seiten/en")), fm = FileManager.default
+                let dateien = try fm.contentsOfDirectory(atPath: von.path).filter { $0.hasSuffix(".companionconfig") }.sorted()
+                if testlauf { antwort(dateien, nil); return }
+                let nach = fm.urls(for: .downloadsDirectory, in: .userDomainMask)[0].appendingPathComponent(_t("TC Marker Companion-Seiten", "TC Marker Companion pages"))
+                try fm.createDirectory(at: nach, withIntermediateDirectories: true)
+                for d in dateien { let z = nach.appendingPathComponent(d); try? fm.removeItem(at: z); try fm.copyItem(at: von.appendingPathComponent(d), to: z) }
+                NSWorkspace.shared.activateFileViewerSelecting([nach]); antwort(dateien, nil) }
+            catch { antwort(nil, _t("Die Seiten ließen sich nicht speichern: ", "Could not save the pages: ") + error.localizedDescription) }
         case "modulSpeichern":
             do { let von = ui.appendingPathComponent("companion-tcmarker.tgz"), fm = FileManager.default
                 let nach = fm.urls(for: .downloadsDirectory, in: .userDomainMask)[0].appendingPathComponent("TC Marker Companion-Modul.tgz")
