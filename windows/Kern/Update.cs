@@ -102,13 +102,13 @@ public sealed class Updater {
         } catch (Exception x) when (x is HttpRequestException { StatusCode: null } or OperationCanceledException) { return new { stand = "offline", eigene = Version, text = x.Message }; }
         catch (Exception x) { return new { stand = "fehler", eigene = Version, text = x.Message }; } }
 
-    static void Beschreibbar(string ordner) { try { var p = Path.Combine(ordner, "update.probe"); File.WriteAllText(p, ""); File.Delete(p); } catch (Exception) { throw new InvalidOperationException(Sprache._t("Der App-Ordner ist schreibgeschützt. Entpacke TC Marker in einen eigenen Ordner, z. B. unter Dokumente", "The app folder is read-only. Extract TC Marker into a folder of your own, e.g. in Documents")); } }
+    /// Darf die App in ihren Ordner schreiben? Unter «C:\\Programme» zum Beispiel nur mit Erlaubnis von Windows.
+    public static bool Schreibbar(string ordner) { try { var p = Path.Combine(ordner, "update.probe"); File.WriteAllText(p, ""); File.Delete(p); return true; } catch (Exception x) when (x is UnauthorizedAccessException or IOException) { return false; } }
 
     /// Lädt und entpackt nach %TEMP%, ersetzt noch nichts. Gibt den Ordner mit der neuen App zurück.
-    public Task<string> Lade(string appOrdner) => laedt is { IsCompleted: false } l ? l : laedt = LadeEinmal(appOrdner); // ein zweiter Klick wartet mit
-    async Task<string> LadeEinmal(string appOrdner) {
+    public Task<string> Lade() => laedt is { IsCompleted: false } l ? l : laedt = LadeEinmal(); // ein zweiter Klick wartet mit
+    async Task<string> LadeEinmal() {
         if (manifest is not { } m || paketUrl == null) throw new InvalidOperationException(Sprache._t("Erst nach Updates suchen", "Check for updates first"));
-        Beschreibbar(appOrdner);
         if (fertig != null && Directory.Exists(fertig)) return fertig;
         var basis = Path.Combine(Path.GetTempPath(), "TCMarkerUpdate", m.version + "-" + Environment.ProcessId); if (Directory.Exists(basis)) Directory.Delete(basis, true); Directory.CreateDirectory(basis);
         var zip = Path.Combine(basis, "update.zip");
@@ -124,6 +124,9 @@ public sealed class Updater {
         var neu = Path.Combine(basis, "TC Marker"); if (!File.Exists(Path.Combine(neu, "TC Marker.exe"))) throw new InvalidOperationException(Sprache._t("Im Download steckt die falsche App", "The download contains the wrong app"));
         return fertig = neu; }
 
+    /// Der Haken «Schreibgeschützt» an einer Datei soll weder Verschieben noch Löschen aufhalten
+    static void Frei(string pfad) { if (File.Exists(pfad)) File.SetAttributes(pfad, FileAttributes.Normal); }
+
     /// Legt alle Dateien aus «von» über «nach». Geht etwas schief, kommt der alte Stand zurück.
     public static void Ersetze(string von, string nach, int versuche = 20) {
         var getan = new List<(string ziel, bool alt)>();
@@ -134,11 +137,11 @@ public sealed class Updater {
                 bool war = File.Exists(ziel), weg = false;
                 try {
                     for (int i = 0; ; i++) try {
-                        if (war && !weg) { File.Move(ziel, ziel + ".alt", true); weg = true; }
+                        if (war && !weg) { Frei(ziel); Frei(ziel + ".alt"); File.Move(ziel, ziel + ".alt", true); weg = true; }
                         File.Copy(quelle, ziel, true); break; }
                     // gleich nach dem Beenden hält Windows manche Dateien noch kurz fest
                     catch (Exception x) when (i < versuche && x is IOException or UnauthorizedAccessException) { Thread.Sleep(500); } }
                 finally { if (weg || !war) getan.Add((ziel, weg)); } } }
         catch { for (int i = getan.Count - 1; i >= 0; i--) { var (ziel, alt) = getan[i]; try { if (alt && File.Exists(ziel + ".alt")) File.Move(ziel + ".alt", ziel, true); else if (!alt) File.Delete(ziel); } catch (Exception) { } } throw; }
-        foreach (var (ziel, alt) in getan) if (alt) try { File.Delete(ziel + ".alt"); } catch (Exception) { } }
+        foreach (var (ziel, alt) in getan) if (alt) try { Frei(ziel + ".alt"); File.Delete(ziel + ".alt"); } catch (Exception) { } }
 }

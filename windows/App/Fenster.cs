@@ -39,7 +39,7 @@ public sealed class Fenster : Form { readonly WebView2 web = new() { Dock = Dock
         u.Melde = (n, d) => Ereignis(n, d); return u; }
     /// Testläufe reden nur mit einem Testserver
     bool UpdateAn => !test || args.Contains("--update-api");
-    async Task<object?> UpdateEinspielen() { var neu = await update.Lade(AppContext.BaseDirectory);
+    async Task<object?> UpdateEinspielen() { var neu = await update.Lade();
         Process.Start(new ProcessStartInfo(Path.Combine(neu, "TC Marker.exe")) { UseShellExecute = false, ArgumentList = { "--einspielen", AppContext.BaseDirectory.TrimEnd('\\'), Environment.ProcessId.ToString() } });
         var zu = new System.Windows.Forms.Timer { Interval = 300 }; zu.Tick += (_, _) => { zu.Stop(); Close(); }; zu.Start(); return true; }
 
@@ -91,7 +91,7 @@ public sealed class Fenster : Form { readonly WebView2 web = new() { Dock = Dock
     async Task<object?> Befehl(string b, Daten a) { var M = ausgabe.M; switch (b) {
             case "bereit": meldetBereit = true; try { File.Delete(StartMerker); } catch (Exception) { } return null;
             case "updatePruefe": return UpdateAn ? await update.Pruefe() : new { stand = "aus" };
-            case "updateLade": await update.Lade(AppContext.BaseDirectory); return true;
+            case "updateLade": await update.Lade(); return true;
             case "updateEinspielen": return await UpdateEinspielen();
             case "githubStand": return update.Stand();
             case "githubAnmelden": return await update.Anmelden();

@@ -73,6 +73,7 @@ Ab Version 2.1 sucht die App bei jedem Start nach einer neuen Version. Gibt es e
 - Von Hand suchen: Einstellungen → Info → «Jetzt suchen».
 - Geladen wird nur, was mit dem Schlüssel des Herausgebers unterschrieben ist.
 - Mac: Die App muss im Ordner **Programme** liegen. Nach einem Update fragt macOS wieder nach dem Mikrofon.
+- Windows: Liegt die App in einem geschützten Ordner, fragt Windows beim Update **«Änderungen zulassen?»**. Das geht ab Version 2.3.2. Wer mit einer älteren Version in so einem Ordner sitzt, entpackt 2.3.2 einmal von Hand.
 - Von 2.0 auf 2.1 einmal von Hand: neue Version laden und die alte ersetzen.
 
 Zum Prüfen fragt die App nur bei GitHub nach der neuesten Version. Anmelden muss man sich nicht.
@@ -326,7 +327,7 @@ Beim Melden von Fehlern hilft **Einstellungen → Info → «Infos kopieren»**.
 
 ## Stand und Grenzen
 
-- Die **Windows-Version wurde noch nicht unter Windows gestartet**, auch das Update dort nicht.
+- Die **Windows-Version** ist unter Windows erst wenig getestet.
 - **LTC** (rein, raus, Link) ist noch an keinem Interface getestet.
 - **Live** ist mit simuliertem MTC geprüft, noch nicht mit LTC und an keinem Pult.
 - Das **Companion-Modul** ist noch an keinem Stream Deck getestet, die Live-Tasten noch nicht in Companion selbst.
